@@ -1,0 +1,14 @@
+/*
+ * Hapu guest portal global styles. Self-hosted fonts only (no third-party
+ * requests from a guest's phone), then the shared design tokens and
+ * primitives, then guest-specific overrides (larger touch targets).
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource/instrument-serif/latin-400.css';
+@import './app/ui/styles/tokens.css';
+@import './app/ui/styles/base.css';
+@import './app/ui/styles/controls.css';
+@import './app/ui/styles/data.css';
+@import './app/ui/styles/overlays.css';
+@import './app/ui/styles/guest.css';

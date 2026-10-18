@@ -1,0 +1,21 @@
+/*
+ * Guest portal overrides: the portal is used on phones, often outdoors and in
+ * a hurry, so text is larger and every touch target is at least 44px.
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    font-size: 1rem;
+  }
+}
+
+@utility ui-touch {
+  min-height: 2.75rem;
+}
+
+@utility ui-safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
