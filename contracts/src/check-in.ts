@@ -54,13 +54,7 @@ export const IDENTITY_VERIFICATION_METHODS = [
 ] as const;
 export type IdentityVerificationMethod = (typeof IDENTITY_VERIFICATION_METHODS)[number];
 
-export const DOCUMENT_TYPES = [
-  'passport',
-  'id_card',
-  'residence_permit',
-  'driving_licence',
-  'other',
-] as const;
+export const DOCUMENT_TYPES = ['passport', 'id_card', 'residence_permit', 'driving_licence', 'other'] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 export const DOCUMENT_SIDES = ['front', 'back', 'photo_page'] as const;
@@ -93,6 +87,12 @@ export const GUEST_FIELD_KEYS = [
   'residenceCountry',
   'residenceCity',
   'residenceAddress',
+  /** Visa or residence-permit number, for guests who needed one to enter (e.g. Albania, Law 79/2021). */
+  'visaNumber',
+  'visaIssueDate',
+  /** Date and border crossing point of entry into the country. */
+  'entryDate',
+  'entryPlace',
   'email',
   'phone',
 ] as const;
@@ -126,6 +126,10 @@ export interface GuestPersonalData {
   residenceCountry?: CountryCode;
   residenceCity?: string;
   residenceAddress?: string;
+  visaNumber?: string;
+  visaIssueDate?: IsoDate;
+  entryDate?: IsoDate;
+  entryPlace?: string;
   email?: string;
   phone?: string;
 }
