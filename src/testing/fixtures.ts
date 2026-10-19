@@ -9,12 +9,16 @@ import type {
 
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 
-/** A stay in Tirana (UTC+2 in July), checked in, doors not open yet. */
+/**
+ * A stay in Tirana (UTC+2 in July), checked in, doors not open yet. Every
+ * name, number and address in test data is obviously fictional (Ana Demo,
+ * DEMO123, example.com, +355 69 000 000x).
+ */
 export function makeStay(overrides: Partial<GuestStay> = {}): GuestStay {
   return {
     reference: 'HP-7K2M',
     property: {
-      name: 'Vila Ana',
+      name: 'Villa Demo',
       unitName: 'Apartment 2',
       address: {
         line1: 'Rruga e Durrësit 12',
@@ -27,7 +31,7 @@ export function makeStay(overrides: Partial<GuestStay> = {}): GuestStay {
       location: { lat: 41.3275, lng: 19.8187 },
       coverImageUrl: null,
     },
-    leadGuestFirstName: 'Maria',
+    leadGuestFirstName: 'Ana',
     arrival: '2026-07-12',
     departure: '2026-07-15',
     checkInFrom: '14:00',
@@ -47,10 +51,10 @@ export function makeStay(overrides: Partial<GuestStay> = {}): GuestStay {
       { key: 'check_out', state: 'upcoming' },
     ],
     hostContact: {
-      name: 'Ana Hoxha',
-      phone: '+355 69 123 4567',
-      email: 'ana@example.com',
-      whatsapp: '+355691234567',
+      name: 'Demo Host',
+      phone: '+355 69 000 0001',
+      email: 'host@example.com',
+      whatsapp: '+355690000001',
       availability: '08:00–22:00',
     },
     emergency: { number: '112', notes: '' },
@@ -118,7 +122,7 @@ export function makeCheckIn(overrides: Partial<GuestCheckIn> = {}): GuestCheckIn
       { key: 'house_rules', required: false, text: 'I accept the house rules.', url: null },
     ],
     purposeNotice: 'Registration of guests is required by law.',
-    controllerName: 'Vila Ana sh.p.k.',
+    controllerName: 'Villa Demo sh.p.k.',
     retentionNotice: 'Kept for 5 years after departure.',
     submittedAt: null,
     arrivalTime: null,

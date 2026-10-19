@@ -26,6 +26,13 @@ export const help = {
     text: 'Try once more and follow the instructions on the Access page. If you are still locked out, contact your host.',
     action: 'Go to Access',
   },
+  privacy: {
+    heading: 'Your data',
+    notice: 'Read your host’s privacy notice',
+    device:
+      'On this phone, Hapu keeps only your language choice. Your details go to your host and are not saved in this browser.',
+    loadError: 'We could not load the privacy information',
+  },
   signOut: {
     heading: 'This device',
     text: 'Signing out removes your stay from this browser. Your check-in stays with your host, and the link from your host lets you back in.',

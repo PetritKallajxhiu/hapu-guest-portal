@@ -1,5 +1,5 @@
 import type { Provider } from '@angular/core';
-import { provideIcons } from '@ng-icons/core';
+import { provideIcons, provideNgIconsConfig, withContentSecurityPolicy } from '@ng-icons/core';
 import {
   lucideArrowLeft,
   lucideBan,
@@ -110,7 +110,11 @@ export const APP_ICONS = {
 
 export type AppIcon = keyof typeof APP_ICONS;
 
-/** The single app-wide icon provider (registered in app.config.ts). */
+/**
+ * The single app-wide icon provider (registered in app.config.ts). Lucide
+ * SVGs carry `style` attributes, which the portal's CSP (no inline styles)
+ * would block; the CSP feature moves them to CSSOM properties instead.
+ */
 export function provideAppIcons(): Provider[] {
-  return provideIcons(APP_ICONS);
+  return [...provideIcons(APP_ICONS), ...provideNgIconsConfig({}, withContentSecurityPolicy())];
 }

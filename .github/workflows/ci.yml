@@ -32,3 +32,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      # Skipped (exit 0) here: hapu-host-platform is not checked out next to this repository.
+      - run: pnpm contracts:check
+      # Skipped without E2E_BASE_URL; run it against a stack (docs/testing.md).
+      - run: pnpm e2e

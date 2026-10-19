@@ -1,4 +1,4 @@
-import { inject, Service } from '@angular/core';
+import { effect, inject, Service } from '@angular/core';
 import { GuestApi } from '../api/guest-api';
 import { Remote } from '../api/remote';
 import { I18n } from '../i18n/i18n';
@@ -7,7 +7,8 @@ import { GuestSessionState } from '../session/session-state';
 /**
  * The stay every page of `/stay` builds on. Loaded by StayShell; the last
  * good copy stays in memory (never in browser storage: it holds names and
- * an address) so a failed refresh keeps the stay card on screen.
+ * an address) so a failed refresh keeps the stay card on screen, and is
+ * dropped as soon as the session ends (signed out, expired, revoked).
  */
 @Service()
 export class StayContext {
@@ -16,6 +17,12 @@ export class StayContext {
   private readonly sessionState = inject(GuestSessionState);
 
   readonly stay = new Remote(() => this.api.stay());
+
+  constructor() {
+    effect(() => {
+      if (this.sessionState.problem()) this.stay.clear();
+    });
+  }
 
   /** Loads the stay and, in parallel, aligns the session language with the interface. */
   async start(): Promise<void> {
@@ -35,9 +42,9 @@ export class StayContext {
   private async syncLanguage(): Promise<void> {
     try {
       const session = await this.api.session();
-      this.sessionState.establish(session);
+      this.sessionState.refresh(session);
       if (session.language === this.i18n.apiLanguage) return;
-      this.sessionState.establish(
+      this.sessionState.refresh(
         await this.api.updatePreferences({ language: this.i18n.apiLanguage }),
       );
       await this.stay.refresh();

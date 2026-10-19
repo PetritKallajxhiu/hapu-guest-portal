@@ -92,6 +92,10 @@
     <app-callout class="mt-4" tone="danger" role="alert">{{ message }}</app-callout>
   }
 
+  @if (!c.editable && c.submittedAt) {
+    <a appButton class="mt-6 w-full" routerLink="review">{{ 'checkIn.viewSubmitted' | t }}</a>
+  }
+
   @if (primary(); as action) {
     <div class="mt-6">
       @switch (action.kind) {

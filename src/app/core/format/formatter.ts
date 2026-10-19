@@ -21,6 +21,7 @@ export class Formatter {
   private readonly context: FormatContext = {
     locale: this.i18n.locale,
     hourCycle: this.i18n.hourCycle,
+    fallback: this.i18n.localeFallback,
   };
 
   date(date: IsoDate, style?: DateStyle): string {

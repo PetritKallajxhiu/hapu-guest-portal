@@ -4,11 +4,8 @@
   @if (concierge.stale()) {
     <app-stale-notice class="mt-4" [loading]="concierge.loading()" (retry)="load()" />
   }
-  @if (languageNote(); as note) {
-    <p class="mt-2 flex items-center gap-2 text-sm text-ink-subtle">
-      <ng-icon name="lucideLanguages" aria-hidden="true" />
-      {{ note }}
-    </p>
+  @if (!empty()) {
+    <app-host-language-note class="mt-2" />
   }
 
   @if (empty()) {

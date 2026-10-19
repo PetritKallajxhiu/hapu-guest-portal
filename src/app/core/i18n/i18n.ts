@@ -6,7 +6,10 @@ import {
   type PipeTransform,
   type Provider,
   Service,
+  signal,
 } from '@angular/core';
+import { type LocaleFallback, localeFallback } from '../format/locale-fallback';
+import { type CountryOption, countryOptions, type RegionNames, regionNames } from './countries';
 import type { EN } from './en';
 import {
   LANGUAGE_INFO,
@@ -35,6 +38,24 @@ export const UI_LANGUAGE = new InjectionToken<UiLanguage>('UI_LANGUAGE', {
 export const UI_LOCALE = new InjectionToken<string>('UI_LOCALE', { factory: () => PAGE_LOCALE });
 
 /**
+ * Hand-made formats for an interface language the browser has no CLDR data
+ * for (Albanian in Chrome), else null. Tests override it to simulate Chrome.
+ */
+export const LOCALE_FALLBACK = new InjectionToken<LocaleFallback | null>('LOCALE_FALLBACK', {
+  factory: () => localeFallback(inject(UI_LANGUAGE), inject(UI_LOCALE)),
+});
+
+/** Shipped country names for such a language (see main.ts), else null: the browser names them. */
+export const REGION_NAMES = new InjectionToken<Readonly<Record<string, string>> | null>(
+  'REGION_NAMES',
+  { factory: () => null },
+);
+
+export function provideRegionNames(table: Readonly<Record<string, string>> | null): Provider {
+  return { provide: REGION_NAMES, useValue: table };
+}
+
+/**
  * Loads one language's dictionary. Each language is its own lazy chunk, so a
  * guest on roaming data downloads only the language they read.
  */
@@ -53,6 +74,18 @@ export function loadDictionary(language: UiLanguage): Promise<Dictionary> {
     case 'es':
       return import('./es').then((m) => m.ES);
   }
+}
+
+/**
+ * Country names to ship for a language the browser cannot name countries in
+ * (only Albanian needs it today), loaded as its own chunk and only then.
+ */
+export function loadRegionNames(
+  language: UiLanguage,
+  locale: string,
+): Promise<Readonly<Record<string, string>> | null> {
+  if (language !== 'sq' || !localeFallback(language, locale)) return Promise.resolve(null);
+  return import('./sq/regions').then((m) => m.SQ_REGIONS);
 }
 
 export function provideDictionary(dictionary: Dictionary): Provider {
@@ -99,8 +132,16 @@ export class I18n {
   readonly hourCycle = LANGUAGE_INFO[this.language].hourCycle;
   /** Language the API is asked for; differs from `language` when hosts cannot write in it. */
   readonly apiLanguage = toApiLanguage(this.language);
+  /** Set when the browser cannot format this language itself (see locale-fallback.ts). */
+  readonly localeFallback: LocaleFallback | null = inject(LOCALE_FALLBACK);
+  /** A country's name in the interface language. */
+  readonly regionName: RegionNames = regionNames(this.locale, inject(REGION_NAMES));
   private readonly plurals = new Intl.PluralRules(this.locale);
   private languageNames: Intl.DisplayNames | null = null;
+  private countryList: readonly CountryOption[] | null = null;
+  private readonly chosen = signal<UiLanguage>(this.language);
+  /** The language picked in the switcher: differs from `language` until the next page load. */
+  readonly selected = this.chosen.asReadonly();
 
   constructor() {
     const root = this.document.documentElement;
@@ -129,11 +170,33 @@ export class I18n {
   }
 
   number(value: number): string {
-    return new Intl.NumberFormat(this.locale).format(value);
+    return this.localeFallback?.number(value) ?? new Intl.NumberFormat(this.locale).format(value);
   }
 
-  /** Name of a language in the interface language, e.g. `en` → "Englisch" in German. */
+  /** "2 adults and 1 child": a conjunction list in the interface language. */
+  list(items: readonly string[]): string {
+    if (this.localeFallback) return this.localeFallback.list(items);
+    try {
+      return new Intl.ListFormat(this.locale, { type: 'conjunction' }).format(items);
+    } catch {
+      return items.join(', ');
+    }
+  }
+
+  /** Every country, named and sorted in the interface language (for country fields). */
+  countries(): readonly CountryOption[] {
+    this.countryList ??= countryOptions(this.locale, this.regionName);
+    return this.countryList;
+  }
+
+  /**
+   * Name of a language in the interface language, e.g. `en` → "Englisch" in
+   * German. The languages hosts write in are named by the dictionary (so the
+   * name never depends on the browser's locale data); others by Intl.
+   */
   languageName(code: string): string {
+    const named = this.find(`common.languages.${code}`);
+    if (named) return named;
     try {
       this.languageNames ??= new Intl.DisplayNames([this.locale], { type: 'language' });
       return this.languageNames.of(code) ?? code;
@@ -142,11 +205,16 @@ export class I18n {
     }
   }
 
-  /** Saves the language and reloads the page in it. */
-  use(language: UiLanguage): void {
-    if (language === this.language) return;
+  /**
+   * Saves the language and reloads the page in it. With `reload: false` (a
+   * guest link is waiting to be exchanged, and a reload would lose it) the
+   * choice is saved and `selected` changes; the next full page load applies it.
+   */
+  use(language: UiLanguage, { reload = true }: { readonly reload?: boolean } = {}): void {
+    if (language === this.chosen()) return;
     saveLanguage(language);
-    this.document.defaultView?.location.reload();
+    this.chosen.set(language);
+    if (reload && language !== this.language) this.document.defaultView?.location.reload();
   }
 }
 

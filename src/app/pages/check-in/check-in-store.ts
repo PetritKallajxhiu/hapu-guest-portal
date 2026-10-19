@@ -1,13 +1,16 @@
-import { inject, Service, signal } from '@angular/core';
+import { effect, inject, Service, signal } from '@angular/core';
 import type { FieldError, GuestCheckIn, GuestPerson } from '@hapu/guest-contracts';
 import { GuestApi } from '../../core/api/guest-api';
 import { Remote } from '../../core/api/remote';
+import { GuestSessionState } from '../../core/session/session-state';
 
 /**
  * The check-in while the guest is in `/stay/check-in`. Every mutation
  * answers with the whole check-in, which replaces the local copy, so the
- * screens always show what the API stored. Provided by the check-in routes,
- * so it is fetched fresh each time the guest opens the section.
+ * screens always show what the API stored. Provided by the check-in routes
+ * (the overview reloads it each time the guest opens the section) and kept
+ * in memory only: it is cleared as soon as the session ends, because it
+ * holds every guest's identity data.
  */
 @Service({ autoProvided: false })
 export class CheckInStore {
@@ -18,6 +21,15 @@ export class CheckInStore {
   private readonly pending = signal<ReadonlyMap<string, readonly FieldError[]>>(new Map());
 
   readonly pendingErrors = this.pending.asReadonly();
+
+  constructor() {
+    const session = inject(GuestSessionState);
+    effect(() => {
+      if (!session.problem()) return;
+      this.checkIn.clear();
+      this.pending.set(new Map());
+    });
+  }
 
   set(checkIn: GuestCheckIn): void {
     this.checkIn.set(checkIn);

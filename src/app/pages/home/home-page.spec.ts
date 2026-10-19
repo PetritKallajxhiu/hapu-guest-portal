@@ -1,15 +1,24 @@
+import type { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { GuestStay } from '@hapu/guest-contracts';
 import { GuestApi } from '../../core/api/guest-api';
 import { StayContext } from '../../core/stay/stay-context';
+import { ALBANIAN } from '../../core/format/locale-fallback';
+import { LOCALE_FALLBACK, provideRegionNames } from '../../core/i18n/i18n';
 import type { UiLanguage } from '../../core/i18n/languages';
+import { SQ_REGIONS } from '../../core/i18n/sq/regions';
 import { provideAppIcons } from '../../ui/icons';
 import { makeCheckIn, makeStay, settle, text } from '../../../testing/fixtures';
 import { provideTestI18n } from '../../../testing/i18n';
 import { HomePage } from './home-page';
 
-async function render(stay: GuestStay, language: UiLanguage = 'en', locale?: string) {
+async function render(
+  stay: GuestStay,
+  language: UiLanguage = 'en',
+  locale?: string,
+  extra: Provider[] = [],
+) {
   const api = {
     checkIn: vi
       .fn()
@@ -21,6 +30,7 @@ async function render(stay: GuestStay, language: UiLanguage = 'en', locale?: str
       provideAppIcons(),
       provideRouter([]),
       { provide: GuestApi, useValue: api },
+      ...extra,
     ],
   });
   TestBed.inject(StayContext).stay.set(stay);
@@ -32,7 +42,7 @@ async function render(stay: GuestStay, language: UiLanguage = 'en', locale?: str
 describe('HomePage', () => {
   it('greets the guest and leads with one next step and one primary action', async () => {
     const { element } = await render(makeStay());
-    expect(text(element.querySelector('h1'))).toBe('Welcome, Maria');
+    expect(text(element.querySelector('h1'))).toBe('Welcome, Ana');
     const next = element.querySelector('app-next-step-card')!;
     expect(text(next.querySelector('h2'))).toBe('Complete check-in');
     expect(text(next)).toContain('1 of 3 guests ready');
@@ -100,5 +110,34 @@ describe('HomePage', () => {
     expect(text(steps[0])).toBe('Online check-in Now');
     expect(steps[0]!.getAttribute('aria-current')).toBe('step');
     expect(text(steps[1])).toBe('Host review Coming up');
+  });
+
+  it('shows how to reach the host and the emergency number, below the one primary action', async () => {
+    const { element } = await render(makeStay());
+    const host = element.querySelector('[aria-labelledby=home-host-heading]')!;
+    expect(text(host.querySelector('h2'))).toBe('Your host');
+    expect(text(host)).toContain('Demo Host');
+    const links = [...host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(
+      expect.arrayContaining(['tel:+355690000001', 'https://wa.me/355690000001', 'tel:112']),
+    );
+    expect(element.querySelectorAll('[data-variant=primary]')).toHaveLength(1);
+  });
+
+  it('reads Albanian on a browser without Albanian locale data (Chrome) as on one with it', async () => {
+    const withData = text((await render(makeStay(), 'sq')).element);
+    TestBed.resetTestingModule();
+    const chrome = text(
+      (
+        await render(makeStay(), 'sq', undefined, [
+          { provide: LOCALE_FALLBACK, useValue: ALBANIAN },
+          provideRegionNames(SQ_REGIONS),
+        ])
+      ).element,
+    );
+    expect(chrome).toContain('e diel, 12 korrik');
+    expect(chrome).toContain('2 të rritur dhe 1 fëmijë');
+    expect(chrome).toContain('Shqipëri');
+    expect(chrome).toBe(withData);
   });
 });

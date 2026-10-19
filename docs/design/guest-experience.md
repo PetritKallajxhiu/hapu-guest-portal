@@ -21,19 +21,19 @@ The guest portal is the part of Hapu most people will ever see: international vi
 
 ## Journey
 
-| Moment | Screen | Primary action |
-| --- | --- | --- |
-| Booking confirmed | Email or message with the link from the host | Open link |
-| Opening the link | `/g/:token` exchanges the secret, then replaces the URL | (automatic) |
-| Before check-in | **Home**: stay card, steps, what is needed | Complete check-in |
-| Online check-in | **Check-in**: guests list → one form per guest → documents (camera) → review and consents → submit | Submit check-in |
-| Waiting | **Home**: "Your host is reviewing your details", expected time to access | — |
-| Changes requested | **Home** + host message | Update details |
-| Approved, before access | **Access**: doors with "Opens 12 Jul at 14:00" countdown | — |
-| Arrival | **Access**: per door, in order (building entrance → apartment door): Open button or PIN reveal, instructions, "Door didn't open?" | Open |
-| Stay | **Guide**: Wi-Fi with copy button, house rules, recommendations, transport, emergency | — |
-| Extras | **Services**: request late check-out, transfer, crib | Request |
-| Departure | **Home**: check-out instructions; access ends at the configured time | — |
+| Moment                  | Screen                                                                                                                            | Primary action    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Booking confirmed       | Email or message with the link from the host                                                                                      | Open link         |
+| Opening the link        | `/g/:token` exchanges the secret, then replaces the URL                                                                           | (automatic)       |
+| Before check-in         | **Home**: stay card, steps, what is needed                                                                                        | Complete check-in |
+| Online check-in         | **Check-in**: guests list → one form per guest → documents (camera) → review and consents → submit                                | Submit check-in   |
+| Waiting                 | **Home**: "Your host is reviewing your details", expected time to access                                                          | —                 |
+| Changes requested       | **Home** + host message                                                                                                           | Update details    |
+| Approved, before access | **Access**: doors with "Opens 12 Jul at 14:00" countdown                                                                          | —                 |
+| Arrival                 | **Access**: per door, in order (building entrance → apartment door): Open button or PIN reveal, instructions, "Door didn't open?" | Open              |
+| Stay                    | **Guide**: Wi-Fi with copy button, house rules, recommendations, transport, emergency                                             | —                 |
+| Extras                  | **Services**: request late check-out, transfer, crib                                                                              | Request           |
+| Departure               | **Home**: check-out instructions; access ends at the configured time                                                              | —                 |
 
 ### Check-in form
 
@@ -56,20 +56,20 @@ The guest portal is the part of Hapu most people will ever see: international vi
   - succeeded: "Door unlocked. Push the door now.";
   - unknown: "We sent the command but could not confirm it. Try the door. If it is still locked, wait a few seconds and try again.";
   - failed: the reason in plain words and what to do.
-  The button is disabled while a command is in flight; each tap sends a new idempotency key.
+    The button is disabled while a command is in flight; each tap sends a new idempotency key.
 - If the property requires verification, the guest first confirms a 6-digit code emailed to the booking address. The screen shows the masked address and a resend timer.
 - **"Door didn't open?"** always visible: troubleshooting text, the host's phone/WhatsApp, and the emergency number.
 
 ### Errors and edge cases
 
-| Situation | What the guest sees |
-| --- | --- |
-| Invalid link | "This link is not valid. Check that you opened the complete link from your host." + contact advice |
-| Expired link | "This stay has ended." |
-| Revoked link | "This link is no longer active. Your host may have sent you a new one." |
-| Session ended | "Your session has ended. Open the link from your host again." |
-| Offline / server unreachable | Inline retry, cached stay card where possible |
-| Simulated doors | A clear banner: "Demonstration: these doors are simulated and no real lock is controlled." |
+| Situation                    | What the guest sees                                                                                |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| Invalid link                 | "This link is not valid. Check that you opened the complete link from your host." + contact advice |
+| Expired link                 | "This stay has ended."                                                                             |
+| Revoked link                 | "This link is no longer active. Your host may have sent you a new one."                            |
+| Session ended                | "Your session has ended. Open the link from your host again."                                      |
+| Offline / server unreachable | Inline retry, cached stay card where possible                                                      |
+| Simulated doors              | A clear banner: "Demonstration: these doors are simulated and no real lock is controlled."         |
 
 ## Languages
 

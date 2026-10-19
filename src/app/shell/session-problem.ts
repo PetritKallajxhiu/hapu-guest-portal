@@ -11,7 +11,10 @@ const ICONS: Readonly<Record<SessionProblem, AppIcon>> = {
   link_expired: 'lucideCalendarX',
   link_revoked: 'lucideBan',
   signed_out: 'lucideLogOut',
+  cookies_blocked: 'lucideCircleAlert',
 };
+
+const WARNINGS: ReadonlySet<SessionProblem> = new Set(['link_invalid', 'cookies_blocked']);
 
 /** What a guest sees when the portal cannot show their stay, and what to do about it. */
 @Component({
@@ -20,7 +23,7 @@ const ICONS: Readonly<Record<SessionProblem, AppIcon>> = {
   template: `
     <app-status-view
       [icon]="icon()"
-      [tone]="problem() === 'link_invalid' ? 'warning' : 'brand'"
+      [tone]="warning() ? 'warning' : 'brand'"
       [heading]="titleKey() | t"
       [text]="textKey() | t"
     >
@@ -31,6 +34,7 @@ const ICONS: Readonly<Record<SessionProblem, AppIcon>> = {
 export class SessionProblemView {
   readonly problem = input.required<SessionProblem>();
   protected readonly icon = computed(() => ICONS[this.problem()]);
+  protected readonly warning = computed(() => WARNINGS.has(this.problem()));
   protected readonly titleKey = computed<TranslationKey>(
     () => `session.problems.${this.problem()}.title`,
   );

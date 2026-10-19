@@ -3,7 +3,8 @@
  * alpha-2 codes plus XK (Kosovo, the code used by CLDR and most travel
  * documents' issuing authorities), without the uninhabited territories.
  * Names come from the browser's own CLDR data in the interface language, so
- * every interface language gets every country name without a dictionary.
+ * every interface language gets every country name without a dictionary
+ * (except where the browser lacks the language: see `regionNames`).
  */
 export const COUNTRY_CODES: readonly string[] = (
   'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR ' +
@@ -22,7 +23,8 @@ export interface CountryOption {
   readonly name: string;
 }
 
-const cache = new Map<string, readonly CountryOption[]>();
+/** A country's name in the interface language, from its ISO code. */
+export type RegionNames = (code: string) => string;
 
 function displayNames(locale: string): Intl.DisplayNames | null {
   try {
@@ -32,19 +34,28 @@ function displayNames(locale: string): Intl.DisplayNames | null {
   }
 }
 
-export function countryName(locale: string, code: string): string {
-  return displayNames(locale)?.of(code) ?? code;
+/**
+ * Country names from the browser's CLDR data, or from a shipped table for a
+ * language the browser has no data for (Albanian in Chrome, see main.ts).
+ */
+export function regionNames(
+  locale: string,
+  table: Readonly<Record<string, string>> | null = null,
+): RegionNames {
+  if (table) return (code) => table[code.toUpperCase()] ?? code;
+  const names = displayNames(locale);
+  return (code) => names?.of(code.toUpperCase()) ?? code;
 }
 
 /** Every country, named and sorted in the interface language. */
-export function countryOptions(locale: string): readonly CountryOption[] {
-  const cached = cache.get(locale);
-  if (cached) return cached;
-  const names = displayNames(locale);
-  const collator = new Intl.Collator(locale, { sensitivity: 'base' });
-  const options = COUNTRY_CODES.map((code) => ({ code, name: names?.of(code) ?? code })).sort(
-    (a, b) => collator.compare(a.name, b.name),
+export function countryOptions(locale: string, names: RegionNames): readonly CountryOption[] {
+  let collator: Intl.Collator;
+  try {
+    collator = new Intl.Collator(locale, { sensitivity: 'base' });
+  } catch {
+    collator = new Intl.Collator();
+  }
+  return COUNTRY_CODES.map((code) => ({ code, name: names(code) })).sort((a, b) =>
+    collator.compare(a.name, b.name),
   );
-  cache.set(locale, options);
-  return options;
 }

@@ -5,3 +5,5 @@ pnpm-lock.yaml
 .angular
 test-results
 playwright-report
+# Vendored from hapu-host-platform (pnpm contracts:sync): formatted by its owner, never here.
+contracts

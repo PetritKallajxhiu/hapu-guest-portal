@@ -13,12 +13,12 @@ const READY = makePerson({
   complete: true,
   missingFields: [],
   data: {
-    firstName: 'Maria',
-    lastName: 'Lopez',
+    firstName: 'Ana',
+    lastName: 'Demo',
     dateOfBirth: '1990-04-02',
     nationality: 'ES',
     documentType: 'passport',
-    documentNumber: 'X1234567',
+    documentNumber: 'DEMO123',
   },
 });
 
@@ -56,7 +56,7 @@ describe('CheckInReview', () => {
   it('summarises each guest with readable values', async () => {
     const { element } = await render();
     const summary = text(element.querySelector('article'));
-    expect(summary).toContain('Maria Lopez');
+    expect(summary).toContain('Ana Demo');
     expect(summary).toContain('2 Apr 1990');
     expect(summary).toContain('Spain');
     expect(summary).toContain('Passport');
@@ -65,7 +65,7 @@ describe('CheckInReview', () => {
   it('says who receives the data, why and for how long', async () => {
     const { element } = await render();
     const privacy = text(element.querySelector('[aria-labelledby=privacy-heading]'));
-    expect(privacy).toContain('Vila Ana sh.p.k.');
+    expect(privacy).toContain('Villa Demo sh.p.k.');
     expect(privacy).toContain('Registration of guests is required by law.');
     expect(privacy).toContain('Kept for 5 years after departure.');
   });

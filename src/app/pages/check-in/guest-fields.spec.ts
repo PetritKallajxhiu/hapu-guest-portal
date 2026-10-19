@@ -14,7 +14,7 @@ const TODAY = '2026-07-01';
 
 describe('guest form fields', () => {
   it('builds one control per API field, filled with what was saved', () => {
-    const form = buildGuestForm(makePerson({ data: { firstName: 'Maria' } }), TODAY);
+    const form = buildGuestForm(makePerson({ data: { firstName: 'Ana' } }), TODAY);
     expect(Object.keys(form.controls)).toEqual([
       'firstName',
       'lastName',
@@ -23,7 +23,7 @@ describe('guest form fields', () => {
       'documentType',
       'documentNumber',
     ]);
-    expect(form.controls['firstName']!.value).toBe('Maria');
+    expect(form.controls['firstName']!.value).toBe('Ana');
     expect(form.controls['lastName']!.value).toBe('');
   });
 
@@ -57,19 +57,39 @@ describe('guest form fields', () => {
     });
   });
 
-  it('saves trimmed values, drops emptied fields and keeps data the form does not show', () => {
+  it('saves every form field trimmed, clears emptied ones with "", and leaves others to the API', () => {
     const person = makePerson({
-      data: { firstName: 'Old', lastName: 'Name', placeOfBirth: 'Durrës' },
+      data: { firstName: 'Old', lastName: 'Name', placeOfBirth: 'Demo Town' },
     });
     const form = buildGuestForm(person, TODAY);
-    form.controls['firstName']!.setValue('  María José ');
+    form.controls['firstName']!.setValue('  Ána María ');
     form.controls['lastName']!.setValue('');
     form.controls['nationality']!.setValue('es');
+    // placeOfBirth is not on this form: absent, so the API keeps (or drops) it.
     expect(personalData(person, form)).toEqual({
-      firstName: 'María José',
+      firstName: 'Ána María',
+      lastName: '',
+      dateOfBirth: '',
       nationality: 'ES',
-      placeOfBirth: 'Durrës',
+      documentType: '',
+      documentNumber: '',
     });
+  });
+
+  it('limits emails and phone numbers to the contract’s lengths', () => {
+    const errors = (input: 'email' | 'tel', value: string) =>
+      new FormControl(
+        value,
+        fieldValidators(
+          { key: input === 'email' ? 'email' : 'phone', input, required: false },
+          TODAY,
+        ),
+      ).errors;
+    // 137 characters: over the 120 of names, well within the 254 of an address.
+    expect(errors('email', `ana@${'d'.repeat(60)}.${'e'.repeat(60)}.example.com`)).toBeNull();
+    expect(errors('email', `${'a'.repeat(250)}@example.com`)).toMatchObject({ maxlength: {} });
+    expect(errors('tel', '+355 69 000 0001')).toBeNull();
+    expect(errors('tel', '+'.padEnd(40, '0'))).toMatchObject({ maxlength: {} });
   });
 
   it('lets only the main guest’s browser autofill their own details', () => {
@@ -87,7 +107,7 @@ describe('guest form fields', () => {
   });
 
   it('names a guest from what they typed', () => {
-    expect(personName({ firstName: ' Ana ', lastName: 'Hoxha' })).toBe('Ana Hoxha');
+    expect(personName({ firstName: ' Ana ', lastName: 'Demo' })).toBe('Ana Demo');
     expect(personName({})).toBeNull();
   });
 });

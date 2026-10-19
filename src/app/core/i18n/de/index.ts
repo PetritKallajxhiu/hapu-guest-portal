@@ -18,6 +18,10 @@ export const DE: Translations<typeof EN> = {
     language: {
       label: 'Sprache',
     },
+    languages: {
+      en: 'Englisch',
+      sq: 'Albanisch',
+    },
     actions: {
       retry: 'Erneut versuchen',
       cancel: 'Abbrechen',
@@ -77,6 +81,8 @@ export const DE: Translations<typeof EN> = {
       rate_limited:
         'Von dieser Verbindung gab es zu viele Versuche. Warten Sie eine Minute und versuchen Sie es dann erneut.',
       server: 'Bei uns ist etwas schiefgelaufen. Versuchen Sie es gleich noch einmal.',
+      cookies:
+        'Ihr Browser hat die Cookies dieser Seite nicht angenommen, Hapu braucht aber eines, damit Ihr Aufenthalt geöffnet bleibt. Erlauben Sie Cookies für diese Seite und versuchen Sie es dann erneut.',
     },
     problems: {
       link_invalid: {
@@ -102,6 +108,10 @@ export const DE: Translations<typeof EN> = {
       signed_out: {
         title: 'Sie haben sich auf diesem Gerät abgemeldet',
         text: 'Öffnen Sie den Link Ihres Gastgebers, wann immer Sie zurückkehren möchten.',
+      },
+      cookies_blocked: {
+        title: 'Ihr Browser blockiert Cookies',
+        text: 'Hapu braucht ein Cookie, damit Ihr Aufenthalt auf diesem Telefon geöffnet bleibt. Erlauben Sie Cookies für diese Seite oder verlassen Sie den privaten Modus, und öffnen Sie dann den Link Ihres Gastgebers erneut.',
       },
     },
     contactHint:
@@ -286,6 +296,7 @@ export const DE: Translations<typeof EN> = {
     progress_other: '{done} von {count} Gästen fertig',
     continueWith: 'Weiter mit {name}',
     reviewAction: 'Prüfen und senden',
+    viewSubmitted: 'Gesendete Angaben ansehen',
     form: {
       title: 'Angaben zu {name}',
       intro: 'Geben Sie die Daten genau so ein, wie sie im Reisedokument stehen.',
@@ -380,6 +391,7 @@ export const DE: Translations<typeof EN> = {
     },
     review: {
       title: 'Prüfen und senden',
+      readOnlyTitle: 'Gesendete Angaben',
       intro: 'Prüfen Sie die Angaben und senden Sie sie dann an Ihren Gastgeber.',
       edit: 'Bearbeiten',
       notProvided: 'Nicht angegeben',
@@ -619,6 +631,13 @@ export const DE: Translations<typeof EN> = {
       heading: 'Tür geht nicht auf?',
       text: 'Versuchen Sie es noch einmal und folgen Sie den Hinweisen auf der Seite Zugang. Kommen Sie weiterhin nicht hinein, kontaktieren Sie Ihren Gastgeber.',
       action: 'Zum Zugang',
+    },
+    privacy: {
+      heading: 'Ihre Daten',
+      notice: 'Datenschutzhinweise Ihres Gastgebers lesen',
+      device:
+        'Auf diesem Telefon speichert Hapu nur Ihre Sprachauswahl. Ihre Angaben gehen an Ihren Gastgeber und werden nicht in diesem Browser gespeichert.',
+      loadError: 'Die Datenschutzinformationen konnten nicht geladen werden',
     },
     signOut: {
       heading: 'Dieses Gerät',

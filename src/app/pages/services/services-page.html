@@ -6,7 +6,9 @@
   @if (services.stale()) {
     <app-stale-notice class="mt-4" [loading]="services.loading()" (retry)="load()" />
   }
-  @if (!list.length) {
+  @if (list.length) {
+    <app-host-language-note class="mt-2" />
+  } @else {
     <app-status-view
       icon="lucideConciergeBell"
       [heading]="'services.empty.title' | t"

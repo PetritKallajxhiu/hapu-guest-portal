@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import {
   afterNextRender,
   Component,
@@ -18,6 +19,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import {
   type GuestCheckIn,
+  type GuestConsentKey,
   type GuestConsentRequirement,
   type GuestFormField,
   type GuestPerson,
@@ -29,11 +31,11 @@ import { type ApiError, toApiError } from '../../core/api/api';
 import { errorTextKey } from '../../core/api/error-text';
 import { GuestApi } from '../../core/api/guest-api';
 import { Formatter } from '../../core/format/formatter';
-import { countryName } from '../../core/i18n/countries';
 import { I18n, TranslatePipe, TranslatePluralPipe } from '../../core/i18n/i18n';
 import { safeExternalUrl } from '../../core/links';
 import { GuestSessionState } from '../../core/session/session-state';
 import { StayContext } from '../../core/stay/stay-context';
+import { HostLanguageNote } from '../../shell/host-language-note';
 import { LoadError } from '../../shell/load-error';
 import { Button } from '../../ui/button';
 import { Callout } from '../../ui/callout';
@@ -46,8 +48,6 @@ import { splitCheckInErrors } from './check-in-errors';
 import { CheckInStatusNotice } from './check-in-status';
 import { CheckInStore } from './check-in-store';
 import { guestLabel, guestRole } from './guest-label';
-
-type ConsentKey = GuestConsentRequirement['key'];
 
 interface GuestSummary {
   readonly guest: GuestPerson;
@@ -74,6 +74,7 @@ const optionalTime: ValidatorFn = (control) => {
     CheckInStatusNotice,
     Field,
     FieldErrors,
+    HostLanguageNote,
     LoadError,
     NgIcon,
     ReactiveFormsModule,
@@ -94,6 +95,7 @@ export class CheckInReview {
   private readonly injector = inject(Injector);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly session = inject(GuestSessionState);
+  private readonly announcer = inject(LiveAnnouncer);
   protected readonly store = inject(CheckInStore);
 
   protected readonly checkIn = this.store.checkIn.value;
@@ -125,6 +127,13 @@ export class CheckInReview {
     }));
   });
 
+  /** "Review and send" while it can be sent; "Details you sent" once it is read-only. */
+  protected readonly heading = computed(() =>
+    this.i18n.t(
+      this.checkIn()?.editable === false ? 'checkIn.review.readOnlyTitle' : 'checkIn.review.title',
+    ),
+  );
+
   protected readonly incomplete = computed(() =>
     this.summaries().filter((s) => !s.guest.complete && this.mustRegister(s.guest)),
   );
@@ -147,7 +156,7 @@ export class CheckInReview {
     });
   }
 
-  protected consentControl(key: ConsentKey): FormControl<boolean> | null {
+  protected consentControl(key: GuestConsentKey): FormControl<boolean> | null {
     return this.form.controls.consents.controls[key] ?? null;
   }
 
@@ -184,6 +193,7 @@ export class CheckInReview {
     this.submitting.set(true);
     try {
       this.store.set(await this.api.submitCheckIn({ acceptedConsents: accepted, arrivalTime }));
+      void this.announcer.announce(this.i18n.t('checkIn.status.submitted.title'), 'polite');
       await this.stayContext.refresh();
       await this.router.navigate(['/stay']);
     } catch (error) {
@@ -266,7 +276,7 @@ export class CheckInReview {
       case 'date':
         return ISO_DATE_PATTERN.test(text) ? this.format.date(text, 'withYear') : text;
       case 'country':
-        return countryName(this.i18n.locale, text);
+        return this.i18n.regionName(text);
       case 'select':
         return this.i18n.find(`checkIn.options.${field.key}.${text}`) ?? text;
       default:

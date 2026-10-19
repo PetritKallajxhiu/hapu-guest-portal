@@ -1,3 +1,5 @@
+import type { LanguageCode } from '@hapu/guest-contracts';
+
 /** English strings: common. Keys are shared with every other language. */
 export const common = {
   skipToContent: 'Skip to content',
@@ -14,6 +16,11 @@ export const common = {
   language: {
     label: 'Language',
   },
+  /** Languages hosts write in (the API's LANGUAGES), as in "Your host wrote this in English." */
+  languages: {
+    en: 'English',
+    sq: 'Albanian',
+  } satisfies Record<LanguageCode, string>,
   actions: {
     retry: 'Try again',
     cancel: 'Cancel',

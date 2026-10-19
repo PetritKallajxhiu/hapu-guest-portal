@@ -1,8 +1,19 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from './app/app';
 import { appConfig } from './app/app.config';
-import { type Dictionary, loadDictionary, provideDictionary } from './app/core/i18n/i18n';
-import { DEFAULT_UI_LANGUAGE, PAGE_LANGUAGE, type UiLanguage } from './app/core/i18n/languages';
+import {
+  type Dictionary,
+  loadDictionary,
+  loadRegionNames,
+  provideDictionary,
+  provideRegionNames,
+} from './app/core/i18n/i18n';
+import {
+  DEFAULT_UI_LANGUAGE,
+  PAGE_LANGUAGE,
+  PAGE_LOCALE,
+  type UiLanguage,
+} from './app/core/i18n/languages';
 import { captureLinkToken } from './app/core/session/link-token';
 
 /** Shown only when no dictionary could load, so it lives here rather than in one. */
@@ -28,11 +39,13 @@ async function dictionary(): Promise<Dictionary> {
   }
 }
 
-dictionary()
-  .then((loaded) =>
+// Country names ship only for a language the browser cannot name countries in;
+// without them, codes are shown rather than blocking the page.
+Promise.all([dictionary(), loadRegionNames(PAGE_LANGUAGE, PAGE_LOCALE).catch(() => null)])
+  .then(([loaded, regions]) =>
     bootstrapApplication(App, {
       ...appConfig,
-      providers: [...appConfig.providers, provideDictionary(loaded)],
+      providers: [...appConfig.providers, provideDictionary(loaded), provideRegionNames(regions)],
     }),
   )
   .catch((error: unknown) => {

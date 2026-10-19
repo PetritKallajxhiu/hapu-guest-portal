@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import {
   afterNextRender,
   Component,
@@ -26,7 +27,6 @@ import { type ApiError, toApiError } from '../../core/api/api';
 import { errorTextKey } from '../../core/api/error-text';
 import { GuestApi } from '../../core/api/guest-api';
 import { localDateIn } from '../../core/format/format';
-import { countryOptions } from '../../core/i18n/countries';
 import { I18n, TranslatePipe, TranslatePluralPipe } from '../../core/i18n/i18n';
 import { StayContext } from '../../core/stay/stay-context';
 import { LoadError } from '../../shell/load-error';
@@ -81,6 +81,7 @@ export class GuestFormPage {
   private readonly stayContext = inject(StayContext);
   private readonly injector = inject(Injector);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly announcer = inject(LiveAnnouncer);
   protected readonly store = inject(CheckInStore);
 
   readonly guestId = input.required<string>();
@@ -106,7 +107,7 @@ export class GuestFormPage {
   protected readonly photosNeeded = signal(false);
   protected readonly status = signal('');
 
-  protected readonly countries = countryOptions(this.i18n.locale);
+  protected readonly countries = this.i18n.countries();
   protected readonly today = localDateIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
   protected readonly hasTypeField = computed(
@@ -185,7 +186,10 @@ export class GuestFormPage {
       form.markAsPristine();
       this.dirty.set(false);
       void this.stayContext.refresh();
-      this.status.set(this.i18n.t('checkIn.form.saved'));
+      const saved = this.i18n.t('checkIn.form.saved');
+      this.status.set(saved);
+      // Announced app-wide: the next step is usually another page (or another guest's form).
+      void this.announcer.announce(saved, 'polite');
       await this.continue(person.id);
     } catch (error) {
       const apiError = toApiError(error);

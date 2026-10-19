@@ -2,7 +2,7 @@
   <ng-icon name="lucideArrowLeft" class="rtl:-scale-x-100" aria-hidden="true" />
   {{ 'checkIn.form.back' | t }}
 </a>
-<h1 class="mt-2 font-serif text-3xl leading-tight text-ink">{{ 'checkIn.review.title' | t }}</h1>
+<h1 class="mt-2 font-serif text-3xl leading-tight text-ink">{{ heading() }}</h1>
 
 @if (checkIn(); as c) {
   <app-check-in-status class="mt-4" [checkIn]="c" />
@@ -21,9 +21,11 @@
         <ul class="mt-1 space-y-1">
           @for (guest of guestsToFix(); track guest.id) {
             <li>
-              <a [routerLink]="['/stay/check-in/guests', guest.id]">{{
-                'checkIn.review.complete' | t: { name: guest.label }
-              }}</a>
+              <a
+                class="inline-flex min-h-11 items-center"
+                [routerLink]="['/stay/check-in/guests', guest.id]"
+                >{{ 'checkIn.review.complete' | t: { name: guest.label } }}</a
+              >
             </li>
           }
         </ul>
@@ -81,6 +83,7 @@
     <h2 id="privacy-heading" class="text-lg font-semibold text-ink">
       {{ 'checkIn.review.privacy.heading' | t }}
     </h2>
+    <app-host-language-note class="mt-1" [language]="textLanguage()" />
     <dl class="mt-3 space-y-3 text-sm">
       <div>
         <dt class="font-medium text-ink">{{ 'checkIn.review.privacy.who' | t }}</dt>

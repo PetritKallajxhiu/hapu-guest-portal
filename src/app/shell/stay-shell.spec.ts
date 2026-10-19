@@ -1,11 +1,13 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { GuestStay } from '@hapu/guest-contracts';
 import { ApiError } from '../core/api/api';
 import { GuestApi } from '../core/api/guest-api';
 import { GuestSessionState } from '../core/session/session-state';
+import { StayContext } from '../core/stay/stay-context';
 import { provideAppIcons } from '../ui/icons';
 import { makeSession, makeStay, settle, text } from '../../testing/fixtures';
 import { provideTestI18n } from '../../testing/i18n';
@@ -73,6 +75,16 @@ describe('StayShell', () => {
     expect(text(element.querySelector('h1'))).toBe('Your session has ended');
     expect(element.querySelector('nav')).toBeNull();
     expect(text(element)).toContain('Open the link from your host again to continue.');
+    // Focus follows to the message, and the stay (names, address) leaves memory.
+    expect(document.activeElement).toBe(element.querySelector('h1'));
+    expect(TestBed.inject(Title).getTitle()).toBe('Your session has ended · Hapu');
+    expect(TestBed.inject(StayContext).stay.value()).toBeNull();
+  });
+
+  it('shows no sections to a visitor before the stay is known', async () => {
+    const { element } = await render(() => new Promise(() => undefined));
+    expect(element.querySelector('nav')).toBeNull();
+    expect(text(element.querySelector('[role=status]'))).toBe('Loading…');
   });
 
   it('offers a retry when the stay cannot load', async () => {

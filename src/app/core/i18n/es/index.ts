@@ -22,6 +22,10 @@ export const ES: Translations<typeof EN> = {
     language: {
       label: 'Idioma',
     },
+    languages: {
+      en: 'inglés',
+      sq: 'albanés',
+    },
     actions: {
       retry: 'Reintentar',
       cancel: 'Cancelar',
@@ -80,6 +84,8 @@ export const ES: Translations<typeof EN> = {
       rate_limited:
         'Ha habido demasiados intentos desde esta conexión. Espera un minuto y vuelve a intentarlo.',
       server: 'Algo salió mal por nuestra parte. Vuelve a intentarlo en un momento.',
+      cookies:
+        'Tu navegador no aceptó las cookies de este sitio, y Hapu necesita una para mantener abierta tu estancia. Permite las cookies para este sitio y vuelve a intentarlo.',
     },
     problems: {
       link_invalid: {
@@ -105,6 +111,10 @@ export const ES: Translations<typeof EN> = {
       signed_out: {
         title: 'Cerraste la sesión en este dispositivo',
         text: 'Abre el enlace de tu anfitrión cuando quieras volver.',
+      },
+      cookies_blocked: {
+        title: 'Tu navegador bloquea las cookies',
+        text: 'Hapu necesita una cookie para mantener abierta tu estancia en este teléfono. Permite las cookies para este sitio o sal de la navegación privada, y vuelve a abrir el enlace de tu anfitrión.',
       },
     },
     contactHint:
@@ -289,6 +299,7 @@ export const ES: Translations<typeof EN> = {
     progress_other: 'Huéspedes listos: {done} de {count}',
     continueWith: 'Continuar con {name}',
     reviewAction: 'Revisar y enviar',
+    viewSubmitted: 'Ver los datos enviados',
     form: {
       title: 'Datos de {name}',
       intro: 'Escribe los datos exactamente como aparecen en el documento de viaje.',
@@ -383,6 +394,7 @@ export const ES: Translations<typeof EN> = {
     },
     review: {
       title: 'Revisar y enviar',
+      readOnlyTitle: 'Datos enviados',
       intro: 'Revisa los datos y después envíalos a tu anfitrión.',
       edit: 'Editar',
       notProvided: 'No indicado',
@@ -622,6 +634,13 @@ export const ES: Translations<typeof EN> = {
       heading: '¿La puerta no se abrió?',
       text: 'Vuelve a intentarlo una vez y sigue las instrucciones de la página Acceso. Si sigues sin poder entrar, contacta con tu anfitrión.',
       action: 'Ir a Acceso',
+    },
+    privacy: {
+      heading: 'Tus datos',
+      notice: 'Leer el aviso de privacidad de tu anfitrión',
+      device:
+        'En este teléfono, Hapu solo guarda el idioma que elegiste. Tus datos se envían a tu anfitrión y no se guardan en este navegador.',
+      loadError: 'No se pudo cargar la información de privacidad',
     },
     signOut: {
       heading: 'Este dispositivo',

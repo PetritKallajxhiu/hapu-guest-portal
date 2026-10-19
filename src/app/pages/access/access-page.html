@@ -10,11 +10,19 @@
     @if (window(); as text) {
       <p class="mt-1 text-sm text-ink-subtle">{{ text }}</p>
     }
+    @if (zoneNote(); as note) {
+      <p class="mt-1 text-sm text-ink-subtle">{{ note }}</p>
+    }
+    @if (hostTexts()) {
+      <app-host-language-note class="mt-1" />
+    }
   }
 
   <div aria-live="polite">
     @if (justVerified() && !verificationPending()) {
-      <app-callout class="mt-4" tone="success">{{ 'access.verification.done' | t }}</app-callout>
+      <app-callout id="access-verified" class="mt-4" tone="success">
+        {{ 'access.verification.done' | t }}
+      </app-callout>
     }
   </div>
 
@@ -36,6 +44,7 @@
               [stay]="s"
               [index]="i"
               [verificationPending]="verificationPending()"
+              (outdated)="load()"
             />
           </li>
         }

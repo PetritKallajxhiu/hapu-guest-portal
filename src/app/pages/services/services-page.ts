@@ -24,6 +24,7 @@ import { Formatter } from '../../core/format/formatter';
 import { I18n, type TranslationKey, TranslatePipe } from '../../core/i18n/i18n';
 import { GuestSessionState } from '../../core/session/session-state';
 import { StayContext } from '../../core/stay/stay-context';
+import { HostLanguageNote } from '../../shell/host-language-note';
 import { LoadError, StaleNotice } from '../../shell/load-error';
 import { StatusView } from '../../shell/status-view';
 import { Badge, type Tone } from '../../ui/badge';
@@ -56,6 +57,7 @@ const MAX_QUANTITY = 50;
     Button,
     Callout,
     Field,
+    HostLanguageNote,
     LoadError,
     NgIcon,
     ReactiveFormsModule,

@@ -59,9 +59,7 @@ export function resolveText(
   return (
     text[language]?.trim() ||
     text[fallback]?.trim() ||
-    Object.values(text)
-      .find((value) => value?.trim())
-      ?.trim() ||
+    Object.values(text).find((value) => value?.trim())?.trim() ||
     ''
   );
 }

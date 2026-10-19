@@ -60,6 +60,7 @@ export const checkIn = {
   progress_other: '{done} of {count} guests ready',
   continueWith: 'Continue with {name}',
   reviewAction: 'Review and send',
+  viewSubmitted: 'See the details you sent',
   form: {
     title: 'Details for {name}',
     intro: 'Type the details exactly as they appear on the travel document.',
@@ -154,6 +155,7 @@ export const checkIn = {
   },
   review: {
     title: 'Review and send',
+    readOnlyTitle: 'Details you sent',
     intro: 'Check the details, then send them to your host.',
     edit: 'Edit',
     notProvided: 'Not provided',

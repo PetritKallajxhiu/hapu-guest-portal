@@ -16,6 +16,7 @@ import { Remote } from '../../core/api/remote';
 import { I18n, type TranslationKey, TranslatePipe } from '../../core/i18n/i18n';
 import { mapsHref, safeExternalUrl } from '../../core/links';
 import { GuestSessionState } from '../../core/session/session-state';
+import { HostLanguageNote } from '../../shell/host-language-note';
 import { LoadError, StaleNotice } from '../../shell/load-error';
 import { StatusView } from '../../shell/status-view';
 import { Badge } from '../../ui/badge';
@@ -34,6 +35,7 @@ import { Skeleton } from '../../ui/skeleton';
     Badge,
     Callout,
     CopyField,
+    HostLanguageNote,
     LoadError,
     NgIcon,
     Skeleton,
@@ -54,14 +56,6 @@ export class GuidePage {
   protected readonly concierge = new Remote(() => this.api.concierge());
   protected readonly contentLanguage = this.session.contentLanguage;
 
-  /** "Your host wrote this in English." when the guide is not in the interface language. */
-  protected readonly languageNote = computed(() => {
-    const language = this.contentLanguage();
-    return language && language !== this.i18n.language
-      ? this.i18n.t('common.hostLanguage', { language: this.i18n.languageName(language) })
-      : null;
-  });
-
   protected readonly empty = computed(() => {
     const c = this.concierge.value();
     return !!c && !c.welcome.trim() && !c.wifi && !c.sections.length && !c.recommendations.length;
@@ -71,7 +65,7 @@ export class GuidePage {
     const hidden = this.concierge.value()?.hiddenUntilApproval ?? [];
     if (!hidden.length) return null;
     const names = hidden.map((key) => this.i18n.t(this.sectionKey(key)));
-    const list = new Intl.ListFormat(this.i18n.locale, { type: 'conjunction' }).format(names);
+    const list = this.i18n.list(names);
     return this.i18n.t('guide.hidden', { sections: list });
   });
 

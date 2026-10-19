@@ -29,6 +29,8 @@ export type UnlockView =
       /** The API refused before contacting the lock (offline, not allowed now, too many tries). */
       readonly phase: 'refused';
       readonly reason: TranslationKey;
+      /** The refusal means the door's state on screen is out of date: reload the doors. */
+      readonly stale: boolean;
       readonly retryAfter: IsoDateTime | null;
     };
 
@@ -71,11 +73,26 @@ const REFUSED: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
   'guest_link_invalid',
 ]);
 
+/** Refusals that mean the door changed since the page loaded (offline lock, ended grant, new step-up). */
+const STALE: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
+  'device_offline',
+  'access_not_available',
+  'access_not_yet_active',
+  'access_expired',
+  'access_revoked',
+  'check_in_required',
+  'approval_required',
+  'verification_required',
+  'capability_not_supported',
+  'integration_disabled',
+  'not_found',
+]);
+
 export function viewForError(error: ApiError): UnlockView {
   if (!error.network && REFUSED.has(error.code)) {
     const reason: TranslationKey =
       error.code === 'conflict' ? 'errors.deviceBusy' : errorTextKey(error);
-    return { phase: 'refused', reason, retryAfter: null };
+    return { phase: 'refused', reason, stale: STALE.has(error.code), retryAfter: null };
   }
   return { phase: 'unknown', simulated: false, retryAfter: null };
 }

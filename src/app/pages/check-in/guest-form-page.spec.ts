@@ -45,12 +45,12 @@ async function render(checkIn: GuestCheckIn = makeCheckIn(), language: UiLanguag
 }
 
 function fillValid(type: (name: string, value: string) => void) {
-  type('firstName', 'Maria');
-  type('lastName', 'Lopez');
+  type('firstName', 'Ana');
+  type('lastName', 'Demo');
   type('dateOfBirth', '1990-04-02');
   type('nationality', 'ES');
   type('documentType', 'passport');
-  type('documentNumber', 'X1234567');
+  type('documentNumber', 'DEMO123');
 }
 
 describe('GuestFormPage', () => {
@@ -118,12 +118,12 @@ describe('GuestFormPage', () => {
     await submit();
     expect(api.updateGuest).toHaveBeenCalledWith('g1', {
       data: {
-        firstName: 'Maria',
-        lastName: 'Lopez',
+        firstName: 'Ana',
+        lastName: 'Demo',
         dateOfBirth: '1990-04-02',
         nationality: 'ES',
         documentType: 'passport',
-        documentNumber: 'X1234567',
+        documentNumber: 'DEMO123',
       },
     });
     expect(navigate).toHaveBeenCalledWith(['/stay/check-in/review']);
@@ -151,7 +151,7 @@ describe('GuestFormPage', () => {
     expect(text(element.querySelector('[role=alert]'))).toBe(
       'We could not connect. Check your internet connection and try again.',
     );
-    expect((field('firstName') as HTMLInputElement).value).toBe('Maria');
+    expect((field('firstName') as HTMLInputElement).value).toBe('Ana');
     expect(text(element)).toContain('Your changes are not saved yet.');
   });
 });

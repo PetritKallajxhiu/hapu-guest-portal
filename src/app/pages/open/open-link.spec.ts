@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { ApiError } from '../../core/api/api';
 import { GuestApi } from '../../core/api/guest-api';
@@ -49,6 +50,7 @@ describe('OpenLink', () => {
   ] as const)('explains %s', async (code, heading) => {
     const { element, navigate } = await open(() => Promise.reject(new ApiError(401, code, 'x')));
     expect(text(element.querySelector('h1'))).toBe(heading);
+    expect(TestBed.inject(Title).getTitle()).toBe(`${heading} · Hapu`);
     expect(navigate).not.toHaveBeenCalled();
     expect(element.querySelector('button')).toBeNull();
   });

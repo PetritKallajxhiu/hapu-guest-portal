@@ -15,7 +15,7 @@ export function safeExternalUrl(url: string | null | undefined): string | null {
   }
 }
 
-/** `tel:` link for a phone number as hosts write it ("+355 69 123 4567", "(069) 123-4567"). */
+/** `tel:` link for a phone number as hosts write it ("+355 69 000 0001", "(069) 000-0001"). */
 export function telHref(phone: string | null | undefined): string | null {
   if (!phone) return null;
   const trimmed = phone.trim();

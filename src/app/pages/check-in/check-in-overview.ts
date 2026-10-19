@@ -99,7 +99,7 @@ export class CheckInOverview {
     const { adults, children } = checkIn.expectedGuests;
     const parts = [this.i18n.plural('common.counts.adults', adults)];
     if (children > 0) parts.push(this.i18n.plural('common.counts.children', children));
-    const list = new Intl.ListFormat(this.i18n.locale, { type: 'conjunction' }).format(parts);
+    const list = this.i18n.list(parts);
     return `${this.i18n.t('checkIn.guests.expected', { guests: list })} ${this.i18n.plural('checkIn.guests.limit', checkIn.maxGuests)}`;
   });
 

@@ -17,34 +17,37 @@
     </div>
   </header>
 
-  <nav class="stay-nav" [attr.aria-label]="'common.nav.label' | t">
-    <ul class="mx-auto flex max-w-3xl">
-      @for (item of nav; track item.path) {
-        <li class="flex-1">
-          <a
-            class="stay-nav-link"
-            [routerLink]="item.path"
-            routerLinkActive="is-active"
-            [routerLinkActiveOptions]="{ exact: item.exact }"
-            ariaCurrentWhenActive="page"
-          >
-            <span class="relative" aria-hidden="true">
-              <ng-icon [name]="item.icon" size="1.375rem" />
-              @if (item.path === '/stay/check-in' && checkInNeeded()) {
-                <span class="stay-nav-dot"></span>
-              }
-            </span>
-            <span class="stay-nav-text">
-              {{ item.label | t }}
-              @if (item.path === '/stay/check-in' && checkInNeeded()) {
-                <span class="sr-only">({{ 'common.nav.actionNeeded' | t }})</span>
-              }
-            </span>
-          </a>
-        </li>
-      }
-    </ul>
-  </nav>
+  <!-- Shown once the stay is known, so a visitor without a session never sees sections they cannot open. -->
+  @if (stay.value()) {
+    <nav class="stay-nav" [attr.aria-label]="'common.nav.label' | t">
+      <ul class="mx-auto flex max-w-3xl">
+        @for (item of nav; track item.path) {
+          <li class="flex-1">
+            <a
+              class="stay-nav-link"
+              [routerLink]="item.path"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: item.exact }"
+              ariaCurrentWhenActive="page"
+            >
+              <span class="relative" aria-hidden="true">
+                <ng-icon [name]="item.icon" size="1.375rem" />
+                @if (item.path === '/stay/check-in' && checkInNeeded()) {
+                  <span class="stay-nav-dot"></span>
+                }
+              </span>
+              <span class="stay-nav-text">
+                {{ item.label | t }}
+                @if (item.path === '/stay/check-in' && checkInNeeded()) {
+                  <span class="sr-only">({{ 'common.nav.actionNeeded' | t }})</span>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  }
 
   <div class="mx-auto max-w-3xl px-4" aria-live="polite">
     @if (!online()) {

@@ -3,6 +3,7 @@ import { NgIcon } from '@ng-icons/core';
 import { GuestApi } from '../core/api/guest-api';
 import { I18n, TranslatePipe } from '../core/i18n/i18n';
 import { isUiLanguage, LANGUAGE_INFO, toApiLanguage, UI_LANGUAGES } from '../core/i18n/languages';
+import { LinkExchange } from '../core/session/link-exchange';
 import { GuestSessionState } from '../core/session/session-state';
 import { uniqueId } from '../ui/id';
 
@@ -10,7 +11,10 @@ import { uniqueId } from '../ui/id';
  * Language picker on every screen. Each language is listed in its own name
  * (and marked with its `lang`), so a guest finds theirs whatever the page is
  * in now. With a session, the API is told first so host texts and emails
- * follow; then the page reloads in the new language.
+ * follow (in the closest language hosts can write in, see `toApiLanguage`);
+ * then the page reloads in the new language. While a guest link waits for a
+ * retry the page is not reloaded (that would lose the link): the choice is
+ * applied when the stay opens.
  */
 @Component({
   selector: 'app-language-switcher',
@@ -34,7 +38,7 @@ import { uniqueId } from '../ui/id';
         <option
           [value]="option.code"
           [attr.lang]="option.code"
-          [selected]="option.code === current"
+          [selected]="option.code === current()"
         >
           {{ option.name }}
         </option>
@@ -53,9 +57,10 @@ export class LanguageSwitcher {
   private readonly i18n = inject(I18n);
   private readonly api = inject(GuestApi);
   private readonly session = inject(GuestSessionState);
+  private readonly exchange = inject(LinkExchange);
 
   protected readonly id = uniqueId('language');
-  protected readonly current = this.i18n.language;
+  protected readonly current = this.i18n.selected;
   protected readonly options = UI_LANGUAGES.map((code) => ({
     code,
     name: LANGUAGE_INFO[code].name,
@@ -64,7 +69,11 @@ export class LanguageSwitcher {
 
   protected async change(event: Event): Promise<void> {
     const language = (event.target as HTMLSelectElement).value;
-    if (!isUiLanguage(language) || language === this.current || this.busy()) return;
+    if (!isUiLanguage(language) || language === this.current() || this.busy()) return;
+    if (this.exchange.holdsLink()) {
+      this.i18n.use(language, { reload: false });
+      return;
+    }
     this.busy.set(true);
     if (this.session.session()) {
       // Best effort: if it fails, StayContext re-syncs the session language on the next load.

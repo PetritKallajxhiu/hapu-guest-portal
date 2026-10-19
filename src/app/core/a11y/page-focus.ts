@@ -9,9 +9,14 @@ export function focusQuietly(element: HTMLElement, preventScroll = true): void {
  * After an in-app navigation, keyboard and screen-reader users land where
  * sighted users look: the section named by the URL fragment
  * (`/stay/guide#guide-checkout`), else the new page's h1. Focus already inside
- * the new content (an autofocused field) is left alone.
+ * the new content (an autofocused field) is left alone, unless it is
+ * `staleFocus`: the element that was focused before the navigation started.
  */
-export function focusPageHeading(main: HTMLElement, fragment: string | null = null): void {
+export function focusPageHeading(
+  main: HTMLElement,
+  fragment: string | null = null,
+  staleFocus: Element | null = null,
+): void {
   if (fragment) {
     const target = main.ownerDocument.getElementById(fragment);
     if (target && main.contains(target)) {
@@ -23,6 +28,6 @@ export function focusPageHeading(main: HTMLElement, fragment: string | null = nu
     }
   }
   const active = main.ownerDocument.activeElement;
-  if (active && active !== main && main.contains(active)) return;
+  if (active && active !== main && active !== staleFocus && main.contains(active)) return;
   focusQuietly(main.querySelector<HTMLElement>('h1') ?? main);
 }

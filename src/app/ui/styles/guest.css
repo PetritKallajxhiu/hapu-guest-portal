@@ -66,6 +66,14 @@
     appearance: none;
   }
 
+  /* The plain message main.ts shows when not even a dictionary could load. */
+  .boot-error {
+    max-width: 36rem;
+    margin: 3rem auto;
+    padding-inline: 1rem;
+    font-size: 1.125rem;
+  }
+
   .verification-code {
     letter-spacing: 0.3em;
     font-size: 1.25rem;

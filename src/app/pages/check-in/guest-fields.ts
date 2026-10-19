@@ -4,6 +4,8 @@ import {
   type DocumentSide,
   type DocumentType,
   GUEST_ADDRESS_MAX_LENGTH,
+  GUEST_EMAIL_MAX_LENGTH,
+  GUEST_PHONE_MAX_LENGTH,
   GUEST_TEXT_MAX_LENGTH,
   type GuestFieldKey,
   type GuestFormField,
@@ -24,6 +26,13 @@ const PAST_DATES: ReadonlySet<GuestFieldKey> = new Set([
 
 /** Free-text fields that hold an address rather than a name or number. */
 const LONG_TEXT: ReadonlySet<GuestFieldKey> = new Set(['residenceAddress']);
+
+/** The contract's length limit when the API does not send one for the field. */
+function defaultMaxLength(field: GuestFormField): number {
+  if (field.input === 'email') return GUEST_EMAIL_MAX_LENGTH;
+  if (field.input === 'tel') return GUEST_PHONE_MAX_LENGTH;
+  return LONG_TEXT.has(field.key) ? GUEST_ADDRESS_MAX_LENGTH : GUEST_TEXT_MAX_LENGTH;
+}
 
 function notAfter(today: IsoDate): ValidatorFn {
   return (control) => {
@@ -51,8 +60,7 @@ export function fieldValidators(field: GuestFormField, today: IsoDate): Validato
     case 'text':
     case 'tel':
     case 'email': {
-      const fallback = LONG_TEXT.has(field.key) ? GUEST_ADDRESS_MAX_LENGTH : GUEST_TEXT_MAX_LENGTH;
-      validators.push(Validators.maxLength(field.maxLength ?? fallback));
+      validators.push(Validators.maxLength(field.maxLength ?? defaultMaxLength(field)));
       if (field.input === 'email') validators.push(Validators.email);
       break;
     }
@@ -83,17 +91,19 @@ export function buildGuestForm(person: GuestPerson, today: IsoDate): GuestForm {
 }
 
 /**
- * The data to save: what was stored before, with every field of the form set
- * to its trimmed value or removed when emptied. Keys the API no longer asks
- * for are kept as they were, so nothing is lost by saving.
+ * The data to save, following the API's partial-update rules
+ * (`UpdateGuestRequest`): every field of the form is sent, trimmed, and an
+ * emptied field is sent as `''`, which clears it. Keys the form does not show
+ * are left out: the API keeps them, or drops them when they are no longer
+ * collected (e.g. foreign-guest fields after the nationality changed).
  */
 export function personalData(person: GuestPerson, form: GuestForm): GuestPersonalData {
-  const data: Record<string, string> = { ...(person.data as Record<string, string>) };
+  const data: Record<string, string> = {};
   for (const field of person.fields) {
     const value = form.controls[field.key]?.value.trim() ?? '';
-    if (value) data[field.key] = field.input === 'country' ? value.toUpperCase() : value;
-    else delete data[field.key];
+    data[field.key] = field.input === 'country' ? value.toUpperCase() : value;
   }
+  // `''` is the API's "clear this field"; the contract types only filled values.
   return data as GuestPersonalData;
 }
 
@@ -150,7 +160,7 @@ export function documentSides(
   return documentType === 'passport' ? ['photo_page'] : ['front', 'back'];
 }
 
-/** "Maria Lopez", or null before a name was typed. */
+/** "Ana Demo", or null before a name was typed. */
 export function personName(data: GuestPersonalData): string | null {
   const name = [data.firstName, data.lastName]
     .map((part) => part?.trim())

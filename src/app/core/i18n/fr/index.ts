@@ -22,6 +22,10 @@ export const FR: Translations<typeof EN> = {
     language: {
       label: 'Langue',
     },
+    languages: {
+      en: 'anglais',
+      sq: 'albanais',
+    },
     actions: {
       retry: 'Réessayer',
       cancel: 'Annuler',
@@ -80,6 +84,8 @@ export const FR: Translations<typeof EN> = {
       rate_limited:
         'Trop de tentatives depuis cette connexion. Patientez une minute, puis réessayez.',
       server: 'Un problème est survenu de notre côté. Réessayez dans un instant.',
+      cookies:
+        'Votre navigateur n’a pas accepté les cookies de ce site, et Hapu en a besoin d’un pour garder votre séjour ouvert. Autorisez les cookies pour ce site, puis réessayez.',
     },
     problems: {
       link_invalid: {
@@ -105,6 +111,10 @@ export const FR: Translations<typeof EN> = {
       signed_out: {
         title: 'Déconnexion effectuée sur cet appareil',
         text: 'Ouvrez le lien de votre hôte quand vous voulez revenir.',
+      },
+      cookies_blocked: {
+        title: 'Votre navigateur bloque les cookies',
+        text: 'Hapu a besoin d’un cookie pour garder votre séjour ouvert sur ce téléphone. Autorisez les cookies pour ce site ou quittez la navigation privée, puis rouvrez le lien de votre hôte.',
       },
     },
     contactHint:
@@ -289,6 +299,7 @@ export const FR: Translations<typeof EN> = {
     progress_other: 'Voyageurs prêts\u202f: {done} sur {count}',
     continueWith: 'Continuer avec {name}',
     reviewAction: 'Vérifier et envoyer',
+    viewSubmitted: 'Voir les informations envoyées',
     form: {
       title: 'Informations\u202f: {name}',
       intro: 'Saisissez les informations exactement comme sur le document de voyage.',
@@ -385,6 +396,7 @@ export const FR: Translations<typeof EN> = {
     },
     review: {
       title: 'Vérifier et envoyer',
+      readOnlyTitle: 'Informations envoyées',
       intro: 'Vérifiez les informations, puis envoyez-les à votre hôte.',
       edit: 'Modifier',
       notProvided: 'Non renseigné',
@@ -625,6 +637,13 @@ export const FR: Translations<typeof EN> = {
       heading: 'La porte ne s’ouvre pas\u202f?',
       text: 'Réessayez une fois et suivez les instructions de la page Accès. Si vous ne pouvez toujours pas entrer, contactez votre hôte.',
       action: 'Aller à Accès',
+    },
+    privacy: {
+      heading: 'Vos données',
+      notice: 'Lire la politique de confidentialité de votre hôte',
+      device:
+        'Sur ce téléphone, Hapu ne conserve que votre choix de langue. Vos informations sont transmises à votre hôte et ne sont pas enregistrées dans ce navigateur.',
+      loadError: 'Impossible de charger les informations sur la confidentialité',
     },
     signOut: {
       heading: 'Cet appareil',

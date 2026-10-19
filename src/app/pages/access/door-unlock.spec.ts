@@ -117,12 +117,17 @@ describe('DoorUnlock', () => {
     expect(door.view()).toEqual({
       phase: 'refused',
       reason: 'errors.deviceOffline',
+      stale: true,
       retryAfter: null,
     });
 
     api.unlock.mockRejectedValueOnce(new ApiError(429, 'unlock_rate_limited', 'slow'));
     await door.open();
-    expect(door.view()).toMatchObject({ phase: 'refused', reason: 'errors.unlockRateLimited' });
+    expect(door.view()).toMatchObject({
+      phase: 'refused',
+      reason: 'errors.unlockRateLimited',
+      stale: false,
+    });
   });
 
   it('passes on when the guest may try again', async () => {

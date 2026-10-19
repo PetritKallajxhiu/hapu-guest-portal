@@ -4,7 +4,14 @@ import type { ApiError } from '../api/api';
 
 /** Why the portal cannot show a stay; each has its own full-page message. */
 export type SessionProblem =
-  'no_session' | 'session_ended' | 'link_invalid' | 'link_expired' | 'link_revoked' | 'signed_out';
+  | 'no_session'
+  | 'session_ended'
+  | 'link_invalid'
+  | 'link_expired'
+  | 'link_revoked'
+  | 'signed_out'
+  /** A link was exchanged, yet the next request came without the session cookie. */
+  | 'cookies_blocked';
 
 /** The session problem an API error stands for, if any. */
 export function sessionProblemOf(error: ApiError): SessionProblem | null {
@@ -34,6 +41,8 @@ export function sessionProblemOf(error: ApiError): SessionProblem | null {
 export class GuestSessionState {
   private readonly current = signal<GuestSession | null>(null);
   private readonly issue = signal<SessionProblem | null>(null);
+  /** False between a link exchange and the first request the new cookie authorised. */
+  private cookieConfirmed = true;
 
   readonly session = this.current.asReadonly();
   readonly problem = this.issue.asReadonly();
@@ -55,14 +64,28 @@ export class GuestSessionState {
   /** Language of texts Hapu itself sends (consents, notices, unlock guidance): the session's. */
   readonly textLanguage = computed<LanguageCode | null>(() => this.current()?.language ?? null);
 
+  /** A link was just exchanged: the API set the session cookie, which the browser has yet to send. */
   establish(session: GuestSession): void {
     this.current.set(session);
     this.issue.set(null);
+    this.cookieConfirmed = false;
   }
 
-  /** The first problem wins: later failing requests do not change the message. */
+  /** The session as an authenticated request returned it: the cookie works on this browser. */
+  refresh(session: GuestSession): void {
+    this.current.set(session);
+    this.cookieConfirmed = true;
+  }
+
+  /**
+   * The first problem wins: later failing requests do not change the message.
+   * "No session" right after a successful exchange means the browser dropped
+   * the cookie (blocked cookies, some private modes), which reopening the
+   * link cannot fix, so the guest is told that instead.
+   */
   report(problem: SessionProblem): void {
-    if (this.issue() === null) this.issue.set(problem);
+    const reason = problem === 'no_session' && !this.cookieConfirmed ? 'cookies_blocked' : problem;
+    if (this.issue() === null) this.issue.set(reason);
     this.current.set(null);
   }
 }

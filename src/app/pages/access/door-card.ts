@@ -1,7 +1,19 @@
-import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { GuestAccessPoint, GuestPinReveal, GuestStay } from '@hapu/guest-contracts';
 import { NgIcon } from '@ng-icons/core';
+import { focusQuietly } from '../../core/a11y/page-focus';
 import { type ApiError, toApiError } from '../../core/api/api';
 import { errorTextKey } from '../../core/api/error-text';
 import { GuestApi } from '../../core/api/guest-api';
@@ -54,6 +66,8 @@ export class DoorCard {
   private readonly i18n = inject(I18n);
   private readonly format = inject(Formatter);
   private readonly session = inject(GuestSessionState);
+  private readonly injector = inject(Injector);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   readonly door = input.required<GuestAccessPoint>();
   readonly stay = input.required<GuestStay>();
@@ -61,6 +75,8 @@ export class DoorCard {
   readonly verificationPending = input(false);
   /** Position in the list, for unique ids. */
   readonly index = input(0);
+  /** The API refused an unlock in a way that means this door changed: the page reloads the doors. */
+  readonly outdated = output();
 
   protected readonly contentLanguage = this.session.contentLanguage;
   protected readonly textLanguage = this.session.textLanguage;
@@ -78,6 +94,7 @@ export class DoorCard {
   private ticker: ReturnType<typeof setInterval> | null = null;
 
   protected readonly headingId = computed(() => `door-${this.index()}-heading`);
+  protected readonly pinId = computed(() => `door-${this.index()}-pin`);
   protected readonly kind = computed(() => kindKey(this.door().kind));
   protected readonly stateLabel = computed(() => stateLabelKey(this.door().state));
   protected readonly tone = computed(() => STATE_TONES[this.door().state]);
@@ -137,6 +154,8 @@ export class DoorCard {
     if (this.blocked()) return;
     await this.unlock().open();
     if (this.waitSeconds() > 0) this.startTicker();
+    const view = this.view();
+    if (view.phase === 'refused' && view.stale) this.outdated.emit();
   }
 
   protected async revealPin(): Promise<void> {
@@ -145,6 +164,8 @@ export class DoorCard {
     this.pinError.set(null);
     try {
       this.pin.set(await this.api.revealPin(this.door().id));
+      // The "Show code" button is gone: focus lands on the code, which is then read out.
+      this.focusAfterRender(() => this.host.querySelector<HTMLElement>(`#${this.pinId()}`));
     } catch (error) {
       this.pinError.set(toApiError(error));
     } finally {
@@ -158,6 +179,21 @@ export class DoorCard {
 
   protected hidePin(): void {
     this.pin.set(null);
+    this.focusAfterRender(() => this.host.querySelector<HTMLElement>('[data-pin-show]'));
+  }
+
+  private focusAfterRender(target: () => HTMLElement | null): void {
+    afterNextRender(
+      {
+        read: () => {
+          const element = target();
+          if (!element) return;
+          if (element.matches('button')) element.focus();
+          else focusQuietly(element);
+        },
+      },
+      { injector: this.injector },
+    );
   }
 
   protected stateTextKey() {

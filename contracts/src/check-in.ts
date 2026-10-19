@@ -54,7 +54,13 @@ export const IDENTITY_VERIFICATION_METHODS = [
 ] as const;
 export type IdentityVerificationMethod = (typeof IDENTITY_VERIFICATION_METHODS)[number];
 
-export const DOCUMENT_TYPES = ['passport', 'id_card', 'residence_permit', 'driving_licence', 'other'] as const;
+export const DOCUMENT_TYPES = [
+  'passport',
+  'id_card',
+  'residence_permit',
+  'driving_licence',
+  'other',
+] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 export const DOCUMENT_SIDES = ['front', 'back', 'photo_page'] as const;
@@ -136,6 +142,8 @@ export interface GuestPersonalData {
 
 export const GUEST_TEXT_MAX_LENGTH = 120;
 export const GUEST_ADDRESS_MAX_LENGTH = 200;
+export const GUEST_EMAIL_MAX_LENGTH = 254;
+export const GUEST_PHONE_MAX_LENGTH = 32;
 
 /** Accepted upload types and size for identity-document images. */
 export const DOCUMENT_UPLOAD_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
@@ -179,6 +187,10 @@ export interface GuestConsentRequirement {
   url: string | null;
 }
 
+/** Keys of {@link GuestConsentRequirement}, in the order they are shown. */
+export const GUEST_CONSENT_KEYS = ['privacy_notice', 'house_rules', 'data_accuracy'] as const;
+export type GuestConsentKey = (typeof GUEST_CONSENT_KEYS)[number];
+
 export interface GuestCheckIn {
   status: CheckInStatus;
   editable: boolean;
@@ -203,6 +215,12 @@ export interface AddGuestRequest {
   category: GuestCategory;
 }
 
+/**
+ * Saves some of one person's fields. Keys present in `data` are set; an empty
+ * string clears that field; absent keys keep their stored value. Fields that are
+ * no longer collected (for example foreign-guest fields after the nationality
+ * changed to the property's country) are dropped.
+ */
 export interface UpdateGuestRequest {
   category?: GuestCategory;
   data: GuestPersonalData;

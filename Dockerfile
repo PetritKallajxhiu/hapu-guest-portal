@@ -11,8 +11,11 @@ COPY . .
 RUN pnpm build
 
 FROM nginx:1.31.2
-# Rendered at start-up with envsubst; only variables set in the environment are replaced.
+# The template is rendered at start-up with envsubst; only variables set in the
+# environment are replaced (see docs/deployment.md).
 ENV API_UPSTREAM=http://api:3000
-COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /repo/dist/guest/browser /usr/share/nginx/html
 EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s CMD curl -fsS http://127.0.0.1/healthz || exit 1

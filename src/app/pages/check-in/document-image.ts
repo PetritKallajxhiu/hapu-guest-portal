@@ -1,4 +1,5 @@
 import { DOCUMENT_UPLOAD_CONTENT_TYPES, DOCUMENT_UPLOAD_MAX_BYTES } from '@hapu/guest-contracts';
+import type { LocaleFallback } from '../../core/format/locale-fallback';
 
 export type ImageProblem = 'wrong_type' | 'too_large';
 
@@ -52,7 +53,12 @@ async function reencode(file: Blob): Promise<Blob | null> {
 }
 
 /** "10 MB" in the interface locale. */
-export function formatMegabytes(locale: string, bytes: number): string {
+export function formatMegabytes(
+  locale: string,
+  bytes: number,
+  fallback: LocaleFallback | null = null,
+): string {
+  if (fallback) return fallback.megabytes(bytes / (1024 * 1024));
   return new Intl.NumberFormat(locale, {
     style: 'unit',
     unit: 'megabyte',

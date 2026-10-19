@@ -10,11 +10,18 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  NavigationEnd,
+  NavigationStart,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
-import { filter, skip } from 'rxjs';
-import { focusPageHeading } from '../core/a11y/page-focus';
+import { focusPageHeading, focusQuietly } from '../core/a11y/page-focus';
 import { type TranslationKey, TranslatePipe } from '../core/i18n/i18n';
+import { TranslatedTitleStrategy } from '../core/i18n/title-strategy';
 import { Connectivity } from '../core/net/connectivity';
 import { GuestSessionState } from '../core/session/session-state';
 import { StayContext } from '../core/stay/stay-context';
@@ -77,6 +84,7 @@ export class StayShell {
   private readonly context = inject(StayContext);
   private readonly session = inject(GuestSessionState);
   private readonly injector = inject(Injector);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly main = viewChild<ElementRef<HTMLElement>>('main');
 
   protected readonly nav = NAV;
@@ -99,26 +107,64 @@ export class StayShell {
       wasOnline = online;
     });
 
-    // After in-app navigation, move focus to the new page's heading.
-    const router = inject(Router);
-    router.events
-      .pipe(
-        filter((event) => event instanceof NavigationEnd),
-        skip(1),
-        takeUntilDestroyed(inject(DestroyRef)),
-      )
-      .subscribe((event) => {
-        const fragment = router.parseUrl(event.urlAfterRedirects).fragment;
+    // Arriving from a guest link, focus waits on <main> while the stay loads;
+    // once the page is there, it moves on to the page's heading.
+    let hadStay = false;
+    effect(() => {
+      const arrived = this.stay.value() !== null;
+      if (arrived && !hadStay) {
         afterNextRender(
           {
             read: () => {
               const main = this.main()?.nativeElement;
-              if (main) focusPageHeading(main, fragment);
+              if (main && main.ownerDocument.activeElement === main) focusPageHeading(main);
             },
           },
           { injector: this.injector },
         );
-      });
+      }
+      hadStay = arrived;
+    });
+
+    // When the session ends mid-visit the whole frame is replaced (and the
+    // focused control with it): focus moves to the message's heading.
+    const titles = inject(TranslatedTitleStrategy);
+    effect(() => {
+      const problem = this.problem();
+      if (!problem) return;
+      titles.show(`session.problems.${problem}.title`);
+      afterNextRender(
+        {
+          read: () => {
+            const heading = this.host.querySelector<HTMLElement>('h1');
+            if (heading) focusQuietly(heading);
+          },
+        },
+        { injector: this.injector },
+      );
+    });
+
+    // After in-app navigation (not the page load itself), move focus to the
+    // new page's heading. Focus still resting on the control that started the
+    // navigation is stale (a reused page such as the next guest's form keeps
+    // its "Save and continue" button) and is moved as well.
+    const router = inject(Router);
+    let focusBefore: Element | null = null;
+    router.events.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((event) => {
+      if (event instanceof NavigationStart) focusBefore = this.host.ownerDocument.activeElement;
+      if (!(event instanceof NavigationEnd) || event.id === 1) return;
+      const fragment = router.parseUrl(event.urlAfterRedirects).fragment;
+      const stale = focusBefore;
+      afterNextRender(
+        {
+          read: () => {
+            const main = this.main()?.nativeElement;
+            if (main) focusPageHeading(main, fragment, stale);
+          },
+        },
+        { injector: this.injector },
+      );
+    });
   }
 
   protected retry(): void {

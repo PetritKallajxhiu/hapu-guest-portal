@@ -1,25 +1,40 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgIcon } from '@ng-icons/core';
 import type { GuestStay } from '@hapu/guest-contracts';
 import { localDateIn } from '../../core/format/format';
 import { Formatter } from '../../core/format/formatter';
 import { GuestApi } from '../../core/api/guest-api';
 import { I18n, TranslatePipe } from '../../core/i18n/i18n';
+import { telHref } from '../../core/links';
+import { GuestSessionState } from '../../core/session/session-state';
 import { StayContext } from '../../core/stay/stay-context';
 import { StaleNotice } from '../../shell/load-error';
 import { Button } from '../../ui/button';
+import { HostContact } from '../help/host-contact';
 import { JourneySteps } from './journey-steps';
 import { NextStepCard } from './next-step-card';
 import { StayCard } from './stay-card';
 
 /**
- * `/stay`: the next step first, then the stay card, the journey, and on the
- * last day the check-out reminder. Rendered by StayShell once the stay has
- * loaded.
+ * `/stay`: the next step first, then (on the last day) the check-out
+ * reminder, the stay card, the journey, how to reach the host with the
+ * emergency number, and the host's extras. Rendered by StayShell once the
+ * stay has loaded.
  */
 @Component({
   selector: 'app-home-page',
-  imports: [Button, JourneySteps, NextStepCard, RouterLink, StaleNotice, StayCard, TranslatePipe],
+  imports: [
+    Button,
+    HostContact,
+    JourneySteps,
+    NextStepCard,
+    NgIcon,
+    RouterLink,
+    StaleNotice,
+    StayCard,
+    TranslatePipe,
+  ],
   template: `
     @if (stay(); as s) {
       <h1 class="font-serif text-3xl leading-tight text-ink">{{ greeting() }}</h1>
@@ -50,6 +65,24 @@ import { StayCard } from './stay-card';
         <app-journey-steps class="mt-6" [steps]="s.steps" />
       }
 
+      <section class="ui-card mt-6 p-5" aria-labelledby="home-host-heading">
+        <h2 id="home-host-heading" class="text-lg font-semibold text-ink">
+          {{ 'help.host.heading' | t }}
+        </h2>
+        <app-host-contact class="mt-2" [stay]="s" [contentLang]="contentLanguage()" />
+        @if (emergencyHref(); as href) {
+          <p class="mt-4 flex flex-wrap items-center gap-x-3 border-t border-line pt-3 text-ink">
+            <span class="inline-flex items-center gap-1.5 font-medium text-danger-800">
+              <ng-icon name="lucideSiren" aria-hidden="true" />
+              {{ 'help.emergency.heading' | t }}
+            </span>
+            <a class="ui-link inline-flex min-h-11 items-center" [href]="href">
+              {{ 'help.emergency.call' | t: { number: s.emergency.number } }}
+            </a>
+          </p>
+        }
+      </section>
+
       @if (s.hasServices && s.status !== 'cancelled' && s.status !== 'departed') {
         <section class="ui-card mt-6 p-5" aria-labelledby="extras-heading">
           <h2 id="extras-heading" class="text-lg font-semibold text-ink">
@@ -69,8 +102,10 @@ export class HomePage {
   private readonly format = inject(Formatter);
   private readonly api = inject(GuestApi);
   protected readonly context = inject(StayContext);
+  protected readonly contentLanguage = inject(GuestSessionState).contentLanguage;
 
   protected readonly stay = this.context.stay.value;
+  protected readonly emergencyHref = computed(() => telHref(this.stay()?.emergency.number));
   protected readonly hostMessage = signal<string | null>(null);
 
   protected readonly greeting = computed(() => {

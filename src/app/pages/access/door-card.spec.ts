@@ -9,7 +9,11 @@ import { makeDoor, makeSession, makeStay, settle, text } from '../../../testing/
 import { provideTestI18n } from '../../../testing/i18n';
 import { DoorCard } from './door-card';
 
-async function render(door: GuestAccessPoint, verificationPending = false, setUp = () => {}) {
+async function render(
+  door: GuestAccessPoint,
+  verificationPending = false,
+  setUp: () => void = () => undefined,
+) {
   const api = { unlock: vi.fn(), command: vi.fn(), revealPin: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
@@ -133,13 +137,51 @@ describe('DoorCard', () => {
     expect(text(element)).toContain('Valid until Wed 15 Jul, 11:00.');
   });
 
+  it('moves focus to a revealed code and back to the button when it is hidden', async () => {
+    const { fixture, element, api } = await render(makeDoor({ method: 'pin', pinAvailable: true }));
+    api.revealPin.mockResolvedValue({
+      accessPointId: 'door-1',
+      pin: '0000',
+      validFrom: '2026-07-12T12:00:00.000Z',
+      validUntil: '2026-07-15T09:00:00.000Z',
+      instructions: '',
+      simulated: false,
+    });
+    const button = (label: string) =>
+      [...element.querySelectorAll('button')].find((b) => text(b).startsWith(label))!;
+    button('Show code').click();
+    await settle(fixture);
+    expect(document.activeElement?.id).toBe('door-0-pin');
+    button('Hide code').click();
+    await settle(fixture);
+    expect(document.activeElement).toBe(button('Show code'));
+  });
+
+  it('asks the page to reload the doors when a refusal shows the door has changed', async () => {
+    const { fixture, element, api, openButton } = await render(makeDoor());
+    const outdated = vi.fn();
+    fixture.componentRef.instance.outdated.subscribe(outdated);
+    api.unlock.mockRejectedValueOnce(new ApiError(403, 'verification_required', 'step-up'));
+    openButton()!.click();
+    await settle(fixture);
+    expect(text(element.querySelector('[aria-live]'))).toContain(
+      'Confirm the code from your email',
+    );
+    expect(outdated).toHaveBeenCalledOnce();
+
+    api.unlock.mockRejectedValueOnce(new ApiError(429, 'unlock_rate_limited', 'slow down'));
+    openButton()!.click();
+    await settle(fixture);
+    expect(outdated).toHaveBeenCalledOnce();
+  });
+
   it('always offers “Door didn’t open?” with the host’s number and the emergency number', async () => {
     const { element } = await render(makeDoor({ state: 'device_offline' }));
     const help = element.querySelector('details');
     expect(text(help?.querySelector('summary'))).toBe('Door didn’t open?');
     expect(text(help)).toContain('Push firmly after the click.');
     const links = [...(help?.querySelectorAll('a') ?? [])].map((a) => a.getAttribute('href'));
-    expect(links).toContain('tel:+355691234567');
+    expect(links).toContain('tel:+355690000001');
     expect(links).toContain('tel:112');
   });
 

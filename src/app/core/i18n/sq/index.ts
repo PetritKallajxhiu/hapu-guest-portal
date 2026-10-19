@@ -23,6 +23,10 @@ export const SQ: Translations<typeof EN> = {
     language: {
       label: 'Gjuha',
     },
+    languages: {
+      en: 'anglisht',
+      sq: 'shqip',
+    },
     actions: {
       retry: 'Provo përsëri',
       cancel: 'Anulo',
@@ -81,6 +85,8 @@ export const SQ: Translations<typeof EN> = {
       rate_limited:
         'Ka pasur shumë përpjekje nga kjo lidhje. Prisni një minutë dhe provoni përsëri.',
       server: 'Diçka shkoi keq nga ana jonë. Provoni përsëri pas pak.',
+      cookies:
+        'Shfletuesi juaj nuk pranoi cookies nga kjo faqe, por Hapu ka nevojë për një cookie që qëndrimi juaj të mbetet i hapur. Lejoni cookies për këtë faqe dhe provoni përsëri.',
     },
     problems: {
       link_invalid: {
@@ -106,6 +112,10 @@ export const SQ: Translations<typeof EN> = {
       signed_out: {
         title: 'Keni dalë nga Hapu në këtë pajisje',
         text: 'Hapni lidhjen nga mikpritësi sa herë që doni të ktheheni.',
+      },
+      cookies_blocked: {
+        title: 'Shfletuesi juaj bllokoi cookies',
+        text: 'Hapu ka nevojë për një cookie që qëndrimi juaj të mbetet i hapur në këtë telefon. Lejoni cookies për këtë faqe ose dilni nga shfletimi privat, pastaj hapni sërish lidhjen nga mikpritësi.',
       },
     },
     contactHint:
@@ -240,7 +250,7 @@ export const SQ: Translations<typeof EN> = {
     status: {
       submitted: {
         title: 'Regjistrimi u dërgua',
-        text: 'Mikpritësi po shqyrton të dhënat tuaja. Hyrja në dyer shfaqet sapo ai ta miratojë.',
+        text: 'Mikpritësi po shqyrton të dhënat tuaja. Hyrja në dyer shfaqet sapo regjistrimi të miratohet.',
       },
       approved: {
         title: 'Regjistrimi u miratua',
@@ -290,6 +300,7 @@ export const SQ: Translations<typeof EN> = {
     progress_other: '{done} nga {count} mysafirë gati',
     continueWith: 'Vazhdo: {name}',
     reviewAction: 'Rishiko dhe dërgo',
+    viewSubmitted: 'Shiko të dhënat që dërguat',
     form: {
       title: 'Të dhënat: {name}',
       intro: 'Shkruani të dhënat saktësisht siç janë në dokumentin e udhëtimit.',
@@ -384,6 +395,7 @@ export const SQ: Translations<typeof EN> = {
     },
     review: {
       title: 'Rishiko dhe dërgo',
+      readOnlyTitle: 'Të dhënat që dërguat',
       intro: 'Kontrolloni të dhënat dhe pastaj dërgojani mikpritësit.',
       edit: 'Ndrysho',
       notProvided: 'Nuk është dhënë',
@@ -622,9 +634,16 @@ export const SQ: Translations<typeof EN> = {
       text: 'Provoni edhe një herë dhe ndiqni udhëzimet në faqen Hyrja. Nëse ende nuk mund të hyni, kontaktoni mikpritësin.',
       action: 'Shko te Hyrja',
     },
+    privacy: {
+      heading: 'Të dhënat tuaja',
+      notice: 'Lexo njoftimin e privatësisë së mikpritësit',
+      device:
+        'Në këtë telefon, Hapu ruan vetëm gjuhën që keni zgjedhur. Të dhënat tuaja i shkojnë mikpritësit dhe nuk ruhen në këtë shfletues.',
+      loadError: 'Nuk arritëm të ngarkonim informacionin për privatësinë',
+    },
     signOut: {
       heading: 'Kjo pajisje',
-      text: 'Kur dilni, qëndrimi juaj hiqet nga ky shfletues. Regjistrimi mbetet te mikpritësi dhe me lidhjen e tij mund të ktheheni sërish.',
+      text: 'Kur dilni, qëndrimi juaj hiqet nga ky shfletues. Regjistrimi mbetet te mikpritësi dhe me lidhjen që ju dërgoi mund të ktheheni sërish.',
       action: 'Dil nga kjo pajisje',
       confirm: {
         title: 'Të dilni nga kjo pajisje?',

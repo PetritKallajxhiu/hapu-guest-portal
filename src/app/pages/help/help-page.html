@@ -82,6 +82,67 @@
     </section>
   }
 
+  <section class="ui-card mt-4 p-5" aria-labelledby="help-privacy-heading">
+    <h2 id="help-privacy-heading" class="text-lg font-semibold text-ink">
+      {{ 'help.privacy.heading' | t }}
+    </h2>
+    @if (privacy.value(); as c) {
+      <app-host-language-note class="mt-1" [language]="textLanguage()" />
+      <dl class="mt-3 space-y-3 text-sm">
+        @if (c.controllerName.trim()) {
+          <div>
+            <dt class="font-medium text-ink">{{ 'checkIn.review.privacy.who' | t }}</dt>
+            <dd class="text-ink-muted">{{ c.controllerName }}</dd>
+          </div>
+        }
+        @if (c.purposeNotice.trim()) {
+          <div>
+            <dt class="font-medium text-ink">{{ 'checkIn.review.privacy.why' | t }}</dt>
+            <dd class="whitespace-pre-line text-ink-muted" [attr.lang]="textLanguage()">
+              {{ c.purposeNotice }}
+            </dd>
+          </div>
+        }
+        @if (c.retentionNotice.trim()) {
+          <div>
+            <dt class="font-medium text-ink">{{ 'checkIn.review.privacy.howLong' | t }}</dt>
+            <dd class="whitespace-pre-line text-ink-muted" [attr.lang]="textLanguage()">
+              {{ c.retentionNotice }}
+            </dd>
+          </div>
+        }
+      </dl>
+      @if (privacyUrl(); as href) {
+        <a
+          class="ui-link mt-2 inline-flex min-h-11 items-center gap-1 text-sm"
+          [href]="href"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ 'help.privacy.notice' | t }}
+          <ng-icon name="lucideExternalLink" aria-hidden="true" />
+          <span class="sr-only">{{ 'common.newTab' | t }}</span>
+        </a>
+      }
+    } @else if (privacy.error(); as error) {
+      <app-load-error
+        class="mt-3"
+        [heading]="'help.privacy.loadError' | t"
+        [error]="error"
+        [loading]="privacy.loading()"
+        (retry)="loadPrivacy()"
+      />
+    } @else {
+      <div aria-busy="true">
+        <app-skeleton class="mt-3 h-16 w-full" />
+      </div>
+    }
+    <p class="mt-3 flex items-start gap-2 text-sm text-ink-muted">
+      <ng-icon name="lucideShieldCheck" class="mt-0.5 shrink-0" aria-hidden="true" />
+      {{ 'help.privacy.device' | t }}
+    </p>
+  </section>
+
   <section class="mt-8 border-t border-line pt-5" aria-labelledby="help-device-heading">
     <h2 id="help-device-heading" class="text-lg font-semibold text-ink">
       {{ 'help.signOut.heading' | t }}

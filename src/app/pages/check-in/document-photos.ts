@@ -14,6 +14,7 @@ import type { Subscription } from 'rxjs';
 import { toApiError } from '../../core/api/api';
 import { errorTextKey } from '../../core/api/error-text';
 import { GuestApi } from '../../core/api/guest-api';
+import { Formatter } from '../../core/format/formatter';
 import { I18n, TranslatePipe } from '../../core/i18n/i18n';
 import { StayContext } from '../../core/stay/stay-context';
 import { Button } from '../../ui/button';
@@ -52,6 +53,7 @@ export class DocumentPhotos {
   private readonly dialogs = inject(DialogService);
   private readonly store = inject(CheckInStore);
   private readonly stayContext = inject(StayContext);
+  private readonly format = inject(Formatter);
 
   readonly guest = input.required<GuestPerson>();
   readonly sides = input.required<readonly DocumentSide[]>();
@@ -101,14 +103,12 @@ export class DocumentPhotos {
     return `checkIn.documents.sides.${side}` as const;
   }
 
+  /** When the photo was uploaded, like every time in the portal in the property's time zone. */
   protected uploadedAt(document: GuestDocumentImage): string {
-    return new Intl.DateTimeFormat(this.i18n.locale, {
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-      hourCycle: this.i18n.hourCycle,
-    }).format(new Date(document.uploadedAt));
+    const zone =
+      this.stayContext.stay.value()?.property.timezone ??
+      Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return this.format.instant(document.uploadedAt, zone);
   }
 
   protected async picked(side: DocumentSide, event: Event): Promise<void> {
@@ -127,7 +127,11 @@ export class DocumentPhotos {
         error instanceof DocumentImageError && error.problem === 'wrong_type'
           ? this.i18n.t('checkIn.documents.wrongType')
           : this.i18n.t('checkIn.documents.tooLarge', {
-              size: formatMegabytes(this.i18n.locale, DOCUMENT_UPLOAD_MAX_BYTES),
+              size: formatMegabytes(
+                this.i18n.locale,
+                DOCUMENT_UPLOAD_MAX_BYTES,
+                this.i18n.localeFallback,
+              ),
             });
       this.update(side, { ...this.slot(side), status: 'failed', error: message, blob: null });
     }

@@ -105,10 +105,10 @@ export class StayCard {
     const { adults, children } = this.stay().guests;
     const parts = [this.i18n.plural('common.counts.adults', adults)];
     if (children > 0) parts.push(this.i18n.plural('common.counts.children', children));
-    return new Intl.ListFormat(this.i18n.locale, { type: 'conjunction' }).format(parts);
+    return this.i18n.list(parts);
   });
   protected readonly address = computed(() =>
-    addressLines(this.stay().property.address, this.i18n.locale),
+    addressLines(this.stay().property.address, this.i18n.regionName),
   );
   protected readonly mapLink = computed(() => mapsHref(this.stay().property.location));
   protected readonly zone = computed(() =>

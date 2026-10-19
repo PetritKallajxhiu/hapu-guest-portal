@@ -74,6 +74,19 @@ describe('LinkExchange', () => {
     for (const [body] of api.createSession.mock.calls) expect(body.token).toBe(TOKEN);
   });
 
+  it('blames blocked cookies, not the link, when the API keeps refusing the XSRF token', async () => {
+    const { api, exchange } = setup();
+    api.createSession
+      .mockRejectedValueOnce(new ApiError(403, 'csrf_invalid', 'no token'))
+      .mockResolvedValueOnce(makeSession());
+    await exchange.start(TOKEN);
+    expect(exchange.state()).toEqual({ status: 'retryable', reason: 'cookies' });
+    expect(exchange.holdsLink()).toBe(true);
+    await exchange.retry();
+    expect(exchange.state()).toEqual({ status: 'done' });
+    expect(exchange.holdsLink()).toBe(false);
+  });
+
   it('forgets the token once the exchange succeeded', async () => {
     const { api, exchange } = setup();
     api.createSession.mockResolvedValue(makeSession());

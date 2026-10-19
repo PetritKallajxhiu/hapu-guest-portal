@@ -1,4 +1,5 @@
 import type { IsoDate, IsoDateTime, LocalTime } from '@hapu/guest-contracts';
+import { calendarParts, type LocaleFallback } from './locale-fallback';
 
 /**
  * Date, time and money formatting for a guest anywhere in the world staying
@@ -14,6 +15,8 @@ import type { IsoDate, IsoDateTime, LocalTime } from '@hapu/guest-contracts';
 export interface FormatContext {
   readonly locale: string;
   readonly hourCycle?: 'h12' | 'h23';
+  /** Set when the browser has no CLDR data for `locale` (see locale-fallback.ts). */
+  readonly fallback?: LocaleFallback | null;
 }
 
 /** Noon UTC of a calendar date: formatting it in UTC can never move it to another day. */
@@ -57,11 +60,17 @@ export function formatDate(
   date: IsoDate,
   style: DateStyle = 'short',
 ): string {
+  if (context.fallback) {
+    return context.fallback.date(calendarParts(calendarDate(date), 'UTC'), style);
+  }
   return dateTimeFormat(context, DATE_STYLES[style], 'UTC').format(calendarDate(date));
 }
 
 /** "Sun 12 Jul – Wed 15 Jul", with the locale's own range conventions. */
 export function formatDateRange(context: FormatContext, from: IsoDate, to: IsoDate): string {
+  if (context.fallback) {
+    return `${formatDate(context, from)} – ${formatDate(context, to)}`;
+  }
   const format = dateTimeFormat(context, DATE_STYLES.short, 'UTC');
   return format.formatRange(calendarDate(from), calendarDate(to));
 }
@@ -70,6 +79,7 @@ export function formatDateRange(context: FormatContext, from: IsoDate, to: IsoDa
 export function formatLocalTime(context: FormatContext, time: LocalTime): string {
   const [hours, minutes] = time.split(':').map(Number);
   const at = new Date(Date.UTC(2000, 0, 1, hours ?? 0, minutes ?? 0));
+  if (context.fallback) return context.fallback.time(calendarParts(at, 'UTC'));
   return dateTimeFormat(context, { hour: 'numeric', minute: '2-digit' }, 'UTC').format(at);
 }
 
@@ -97,6 +107,12 @@ export function formatInstant(
   timeZone: string,
   style: InstantStyle = 'dateTime',
 ): string {
+  const fallback = context.fallback;
+  if (fallback) {
+    const parts = calendarParts(new Date(instant), timeZone);
+    if (style === 'date') return fallback.date(parts, 'short');
+    return style === 'time' ? fallback.time(parts) : fallback.dateTime(parts);
+  }
   return dateTimeFormat(context, INSTANT_STYLES[style], timeZone).format(new Date(instant));
 }
 
@@ -132,7 +148,11 @@ export function foreignTimeZoneName(
   deviceTimeZone?: string,
 ): string | null {
   if (utcOffset(timeZone, at) === utcOffset(deviceTimeZone, at)) return null;
-  for (const style of ['longGeneric', 'shortOffset'] as const) {
+  // Without the language's own zone names, "GMT+2" beats an English zone name.
+  const styles = context.fallback
+    ? (['shortOffset'] as const)
+    : (['longGeneric', 'shortOffset'] as const);
+  for (const style of styles) {
     const name = dateTimeFormat(context, { timeZoneName: style }, timeZone)
       .formatToParts(at)
       .find((p) => p.type === 'timeZoneName')?.value;
@@ -147,12 +167,15 @@ export function formatRelative(
   target: Date,
   now: Date = new Date(),
 ): string {
-  const format = new Intl.RelativeTimeFormat(context.locale, { numeric: 'auto' });
+  const relative = (value: number, unit: 'minute' | 'hour' | 'day') =>
+    context.fallback
+      ? context.fallback.relative(value, unit)
+      : new Intl.RelativeTimeFormat(context.locale, { numeric: 'auto' }).format(value, unit);
   const minutes = Math.round((target.getTime() - now.getTime()) / 60_000);
-  if (Math.abs(minutes) < 60) return format.format(minutes, 'minute');
+  if (Math.abs(minutes) < 60) return relative(minutes, 'minute');
   const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 36) return format.format(hours, 'hour');
-  return format.format(Math.round(hours / 24), 'day');
+  if (Math.abs(hours) < 36) return relative(hours, 'hour');
+  return relative(Math.round(hours / 24), 'day');
 }
 
 /** Seconds as "0:45" for short waits (resend timers, retry-after). */
@@ -205,6 +228,7 @@ export function formatMoney(context: FormatContext, amountMinor: number, currenc
   const exponent = minorUnitExponent(currency);
   const amount = amountMinor / 10 ** exponent;
   const fractionDigits = Number.isInteger(amount) ? 0 : exponent;
+  if (context.fallback) return context.fallback.money(amount, currency, fractionDigits, exponent);
   try {
     return new Intl.NumberFormat(context.locale, {
       style: 'currency',

@@ -6,6 +6,8 @@ dist/
 out/
 .angular/
 coverage/
+test-results/
+playwright-report/
 *.tsbuildinfo
 
 # Environment

@@ -10,6 +10,8 @@ export const session = {
     rate_limited:
       'There were too many attempts from this connection. Wait a minute, then try again.',
     server: 'Something went wrong on our side. Try again in a moment.',
+    cookies:
+      'Your browser did not accept cookies from this site, and Hapu needs one to keep your stay open. Allow cookies for this site, then try again.',
   },
   problems: {
     link_invalid: {
@@ -35,6 +37,10 @@ export const session = {
     signed_out: {
       title: 'You have signed out on this device',
       text: 'Open the link from your host whenever you want to come back.',
+    },
+    cookies_blocked: {
+      title: 'Your browser blocked cookies',
+      text: 'Hapu needs a cookie to keep your stay open on this phone. Allow cookies for this site, or leave private browsing, then open the link from your host again.',
     },
   },
   contactHint: 'Need help? Contact your host with the details in your booking confirmation.',

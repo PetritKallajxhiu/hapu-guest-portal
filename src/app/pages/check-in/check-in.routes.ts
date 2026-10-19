@@ -19,7 +19,7 @@ export const CHECK_IN_ROUTES: Routes = [
       },
       {
         path: 'review',
-        title: 'checkIn.review.title',
+        title: 'checkIn.title',
         loadComponent: () => import('./check-in-review').then((m) => m.CheckInReview),
       },
     ],

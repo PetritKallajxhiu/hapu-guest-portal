@@ -1,12 +1,25 @@
-import { Component, computed, DestroyRef, DOCUMENT, effect, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { GuestAccess } from '@hapu/guest-contracts';
+import { focusQuietly } from '../../core/a11y/page-focus';
 import { GuestApi } from '../../core/api/guest-api';
 import { Remote } from '../../core/api/remote';
 import { Formatter } from '../../core/format/formatter';
 import { I18n, TranslatePipe } from '../../core/i18n/i18n';
 import { Connectivity } from '../../core/net/connectivity';
 import { StayContext } from '../../core/stay/stay-context';
+import { HostLanguageNote } from '../../shell/host-language-note';
 import { LoadError, StaleNotice } from '../../shell/load-error';
 import { StatusView } from '../../shell/status-view';
 import { Button } from '../../ui/button';
@@ -31,6 +44,7 @@ const MIN_REFRESH_INTERVAL_MS = 30_000;
     Button,
     Callout,
     DoorCard,
+    HostLanguageNote,
     LoadError,
     RouterLink,
     Skeleton,
@@ -46,6 +60,8 @@ export class AccessPage {
   private readonly i18n = inject(I18n);
   private readonly format = inject(Formatter);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly stay = inject(StayContext).stay.value;
 
   protected readonly access = new Remote(() => this.api.access());
@@ -68,6 +84,22 @@ export class AccessPage {
       until: this.format.instant(access.checkOutTime, zone),
     });
   });
+
+  /** "Times are local time at the property (…)" when the phone is set to another zone. */
+  protected readonly zoneNote = computed(() => {
+    const stay = this.stay();
+    const zone = stay ? this.format.foreignTimeZone(stay.property.timezone) : null;
+    return zone ? this.i18n.t('common.timeZone', { zone }) : null;
+  });
+
+  /** Some door has host-written instructions or troubleshooting worth a language note. */
+  protected readonly hostTexts = computed(
+    () =>
+      this.access
+        .value()
+        ?.accessPoints.some((door) => door.instructions.trim() || door.troubleshooting.trim()) ??
+      false,
+  );
 
   constructor() {
     void this.load();
@@ -105,6 +137,16 @@ export class AccessPage {
   protected onVerified(access: GuestAccess): void {
     this.access.set(access);
     this.justVerified.set(true);
+    // The code form (and its focused button) is gone: focus the confirmation instead.
+    afterNextRender(
+      {
+        read: () => {
+          const done = this.host.querySelector<HTMLElement>('#access-verified');
+          if (done) focusQuietly(done);
+        },
+      },
+      { injector: this.injector },
+    );
   }
 
   /** One timer for the next door that opens, so its button appears without a reload. */

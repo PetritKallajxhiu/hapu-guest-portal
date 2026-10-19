@@ -14,8 +14,14 @@ export type ExchangeState =
       readonly status: 'failed';
       readonly problem: 'link_invalid' | 'link_expired' | 'link_revoked';
     }
-  /** The API could not be reached or asked to slow down; the same link may work in a moment. */
-  | { readonly status: 'retryable'; readonly reason: 'network' | 'rate_limited' | 'server' };
+  /**
+   * The API could not be reached, asked to slow down, or the browser refused
+   * its cookies; the same link may work in a moment (or once cookies are allowed).
+   */
+  | {
+      readonly status: 'retryable';
+      readonly reason: 'network' | 'rate_limited' | 'server' | 'cookies';
+    };
 
 /**
  * Exchanges a guest-link secret for a session, once. The token is kept in
@@ -48,6 +54,11 @@ export class LinkExchange {
     return this.exchange();
   }
 
+  /** True while a link is kept for a retry: reloading the page now would lose it. */
+  holdsLink(): boolean {
+    return this.token !== null;
+  }
+
   /** Tries again with the same link after a transient failure. */
   retry(): Promise<void> {
     if (this.running) return this.running;
@@ -77,6 +88,10 @@ export class LinkExchange {
             this.current.set({ status: 'retryable', reason: 'network' });
           } else if (apiError.code === 'rate_limited') {
             this.current.set({ status: 'retryable', reason: 'rate_limited' });
+          } else if (apiError.code === 'csrf_invalid') {
+            // Still refused after csrfRetryInterceptor's retry: the browser keeps no cookies
+            // for this site. The link itself was never checked.
+            this.current.set({ status: 'retryable', reason: 'cookies' });
           } else if (apiError.status >= 500) {
             this.current.set({ status: 'retryable', reason: 'server' });
           } else {

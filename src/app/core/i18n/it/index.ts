@@ -18,6 +18,10 @@ export const IT: Translations<typeof EN> = {
     language: {
       label: 'Lingua',
     },
+    languages: {
+      en: 'inglese',
+      sq: 'albanese',
+    },
     actions: {
       retry: 'Riprova',
       cancel: 'Annulla',
@@ -74,6 +78,8 @@ export const IT: Translations<typeof EN> = {
       network: 'Il telefono sembra offline o la connessione è debole. Controllala e riprova.',
       rate_limited: 'Troppi tentativi da questa connessione. Aspetta un minuto e riprova.',
       server: 'Qualcosa è andato storto da parte nostra. Riprova tra poco.',
+      cookies:
+        'Il tuo browser non ha accettato i cookie di questo sito, ma Hapu ne ha bisogno per tenere aperto il tuo soggiorno. Consenti i cookie per questo sito, poi riprova.',
     },
     problems: {
       link_invalid: {
@@ -99,6 +105,10 @@ export const IT: Translations<typeof EN> = {
       signed_out: {
         title: 'Disconnessione effettuata su questo dispositivo',
         text: 'Apri il link del tuo host quando vuoi tornare.',
+      },
+      cookies_blocked: {
+        title: 'Il tuo browser blocca i cookie',
+        text: 'Hapu ha bisogno di un cookie per tenere aperto il tuo soggiorno su questo telefono. Consenti i cookie per questo sito o esci dalla navigazione privata, poi apri di nuovo il link del tuo host.',
       },
     },
     contactHint:
@@ -283,6 +293,7 @@ export const IT: Translations<typeof EN> = {
     progress_other: 'Ospiti pronti: {done} su {count}',
     continueWith: 'Continua con {name}',
     reviewAction: 'Controlla e invia',
+    viewSubmitted: 'Vedi i dati inviati',
     form: {
       title: 'Dati di {name}',
       intro: 'Inserisci i dati esattamente come compaiono sul documento di viaggio.',
@@ -377,6 +388,7 @@ export const IT: Translations<typeof EN> = {
     },
     review: {
       title: 'Controlla e invia',
+      readOnlyTitle: 'Dati inviati',
       intro: 'Controlla i dati, poi inviali al tuo host.',
       edit: 'Modifica',
       notProvided: 'Non indicato',
@@ -615,6 +627,13 @@ export const IT: Translations<typeof EN> = {
       heading: 'La porta non si apre?',
       text: 'Riprova una volta e segui le istruzioni nella pagina Accesso. Se ancora non riesci a entrare, contatta il tuo host.',
       action: 'Vai ad Accesso',
+    },
+    privacy: {
+      heading: 'I tuoi dati',
+      notice: 'Leggi l’informativa sulla privacy del tuo host',
+      device:
+        'Su questo telefono Hapu conserva solo la lingua che hai scelto. I tuoi dati vanno al tuo host e non vengono salvati in questo browser.',
+      loadError: 'Impossibile caricare le informazioni sulla privacy',
     },
     signOut: {
       heading: 'Questo dispositivo',

@@ -149,12 +149,7 @@ export interface GuestService {
   requests: GuestServiceRequest[];
 }
 
-export const SERVICE_REQUEST_STATUSES = [
-  'requested',
-  'confirmed',
-  'declined',
-  'cancelled',
-] as const;
+export const SERVICE_REQUEST_STATUSES = ['requested', 'confirmed', 'declined', 'cancelled'] as const;
 export type ServiceRequestStatus = (typeof SERVICE_REQUEST_STATUSES)[number];
 
 export interface GuestServiceRequest {

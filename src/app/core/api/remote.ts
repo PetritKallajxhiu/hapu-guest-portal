@@ -34,6 +34,12 @@ export class Remote<T> {
     return this.load();
   }
 
+  /** Forgets the value and any error, e.g. personal data once the session has ended. */
+  clear(): void {
+    this.current.set(null);
+    this.failure.set(null);
+  }
+
   /** Replaces the value with a fresher one, e.g. from a mutation's response. */
   set(value: T): void {
     this.current.set(value);

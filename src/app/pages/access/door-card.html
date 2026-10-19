@@ -96,8 +96,11 @@
           @if (!d.pinAvailable) {
             <p class="mt-4 text-ink">{{ 'access.pin.notReady' | t }}</p>
           } @else if (pin(); as code) {
-            <div class="mt-4 rounded-control bg-surface-sunken px-4 py-4 text-center">
-              <p class="text-sm text-ink-muted">{{ 'access.pin.label' | t }}</p>
+            <div
+              [id]="pinId()"
+              class="mt-4 rounded-control bg-surface-sunken px-4 py-4 text-center"
+            >
+              <p class="text-sm text-ink-muted" aria-hidden="true">{{ 'access.pin.label' | t }}</p>
               <p class="door-pin mt-1" aria-hidden="true" translate="no">{{ code.pin }}</p>
               <p class="sr-only">{{ 'access.pin.label' | t }}: {{ spokenPin() }}</p>
               <p class="mt-2 text-sm text-ink-muted">{{ pinValidUntil() }}</p>
@@ -120,6 +123,7 @@
               appButton
               variant="primary"
               class="door-open mt-4 w-full"
+              data-pin-show
               [loading]="pinLoading()"
               [attr.aria-disabled]="verificationPending() ? 'true' : null"
               (click)="showPin()"
