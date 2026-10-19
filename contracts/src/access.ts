@@ -46,9 +46,13 @@ export interface GuestAccessPoint {
   state: GuestAccessState;
   availableFrom: IsoDateTime | null;
   availableUntil: IsoDateTime | null;
-  /** Host instructions for this door, resolved to the session language. */
+  /**
+   * Host instructions for this door, resolved to the session language. Empty
+   * until the guest may use the door now or within a day (live access, an
+   * accepted check-in and, where the property asks, a confirmed code).
+   */
   instructions: string;
-  /** What to do if the door does not open. */
+  /** What to do if the door does not open. Empty while `instructions` is. */
   troubleshooting: string;
   /** True when the PIN can be revealed now (method `pin`, state `available`). */
   pinAvailable: boolean;
