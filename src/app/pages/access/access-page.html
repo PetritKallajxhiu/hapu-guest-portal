@@ -21,15 +21,19 @@
   <div aria-live="polite">
     @if (justVerified() && !verificationPending()) {
       <app-callout id="access-verified" class="mt-4" tone="success">
-        {{ 'access.verification.done' | t }}
+        {{
+          (a.accessPoints.length ? 'access.verification.done' : 'access.verification.doneGuide') | t
+        }}
       </app-callout>
     }
   </div>
 
-  @if (verificationPending() && a.accessPoints.length) {
+  <!-- Also without doors: the code opens the guide's private arrival details and Wi-Fi. -->
+  @if (verificationPending()) {
     <app-verification-card
       class="mt-5"
       [verification]="a.verification"
+      [doors]="a.accessPoints.length > 0"
       (verified)="onVerified($event)"
     />
   }

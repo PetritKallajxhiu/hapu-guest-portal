@@ -54,6 +54,20 @@ function fillValid(type: (name: string, value: string) => void) {
 }
 
 describe('GuestFormPage', () => {
+  it('says that details the host did not accept must change before the check-in goes again', async () => {
+    const rejected = makeCheckIn({
+      status: 'changes_requested',
+      guests: [makePerson({ identityStatus: 'rejected' })],
+    });
+    const { element } = await render(rejected);
+    expect(text(element.querySelector('#guest-rejected'))).toBe(
+      'Your host could not accept these details. Correct them, then send your check-in again.',
+    );
+    TestBed.resetTestingModule();
+    const { element: other } = await render();
+    expect(other.querySelector('#guest-rejected')).toBeNull();
+  });
+
   it('shows the fields the API asks for, labelled and in order', async () => {
     const { element } = await render();
     const labels = [...element.querySelectorAll('app-field label')].map((l) =>

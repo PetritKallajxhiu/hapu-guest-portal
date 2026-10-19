@@ -31,10 +31,11 @@ import { SERVER_ERROR_KEY } from '../../ui/validation';
 const CODE_PATTERN = new RegExp(`^\\d{${VERIFICATION_CODE_LENGTH}}$`);
 
 /**
- * Step-up before doors open, when the property asks for it: a 6-digit code
- * emailed to the booking address (shown masked), a field for it, and a
- * resend timer. The countdown is visible but not announced every second;
- * screen readers hear once when a new code can be requested.
+ * Step-up before doors open (and the guide's private sections show), when
+ * the property asks for it: a 6-digit code emailed to the booking address
+ * (shown masked), a field for it, and a resend timer. The countdown is
+ * visible but not announced every second; screen readers hear once when a
+ * new code can be requested.
  */
 @Component({
   selector: 'app-verification-card',
@@ -49,6 +50,8 @@ export class VerificationCard {
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   readonly verification = input.required<GuestVerificationState>();
+  /** The stay has doors to open; without, the code protects the arrival details only. */
+  readonly doors = input(true);
   readonly verified = output<GuestAccess>();
 
   protected readonly code = new FormControl('', {

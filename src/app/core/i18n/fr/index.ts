@@ -311,6 +311,8 @@ export const FR: Translations<typeof EN> = {
       fix_other: '{count} champs sont à vérifier. Regardez les champs signalés.',
       back: 'Tous les voyageurs',
       readOnly: 'Ces informations ne peuvent plus être modifiées en ligne.',
+      rejected:
+        'Votre hôte n’a pas pu accepter ces informations. Corrigez-les, puis envoyez à nouveau votre enregistrement.',
       notFound: 'Ce voyageur ne fait plus partie de l’enregistrement.',
     },
     fields: {
@@ -510,6 +512,8 @@ export const FR: Translations<typeof EN> = {
     verification: {
       title: 'Confirmez votre identité',
       text: 'Pour protéger vos portes, nous envoyons un code à 6 chiffres à l’adresse e-mail de la réservation.',
+      textGuide:
+        'Pour protéger vos informations d’arrivée, nous envoyons un code à 6 chiffres à l’adresse e-mail de la réservation.',
       willSend: 'Nous l’enverrons à {destination}.',
       sentTo: 'Nous avons envoyé un code à {destination}. Il peut mettre une minute à arriver.',
       send: 'M’envoyer un code par e-mail',
@@ -523,6 +527,7 @@ export const FR: Translations<typeof EN> = {
       invalid:
         'Ce code est incorrect ou a expiré. Consultez le dernier e-mail ou demandez un nouveau code.',
       done: 'Merci. Vous pouvez maintenant ouvrir vos portes.',
+      doneGuide: 'Merci. Le guide affiche maintenant tout ce que votre hôte a partagé.',
       noDestination:
         'Nous n’avons pas d’adresse e-mail pour cette réservation. Contactez votre hôte pour ouvrir les portes.',
     },
@@ -560,6 +565,9 @@ export const FR: Translations<typeof EN> = {
       'D’autres informations apparaîtront ici dès que vous aurez confirmé le code reçu par e-mail sur la page Accès\u202f: {sections}.',
     hiddenEnded:
       'Votre accès aux portes est terminé, ces informations ne sont donc plus affichées\u202f: {sections}.',
+    hiddenUnavailable:
+      'Ces informations n’ont pas pu être chargées pour le moment\u202f: {sections}. Réessayez dans un instant.',
+    verifyAction: 'Confirmer le code',
     recommendations: {
       heading: 'Recommandations',
       categories: {

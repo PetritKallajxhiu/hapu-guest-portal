@@ -3,7 +3,9 @@
     <ng-icon name="lucideShieldCheck" class="text-warning-700" aria-hidden="true" />
     {{ 'access.verification.title' | t }}
   </h2>
-  <p class="mt-1 text-ink-muted">{{ 'access.verification.text' | t }}</p>
+  <p class="mt-1 text-ink-muted">
+    {{ (doors() ? 'access.verification.text' : 'access.verification.textGuide') | t }}
+  </p>
 
   @if (!destination()) {
     <p class="mt-4 text-ink">{{ 'access.verification.noDestination' | t }}</p>

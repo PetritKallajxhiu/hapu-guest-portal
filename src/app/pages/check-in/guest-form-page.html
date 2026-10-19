@@ -11,6 +11,12 @@
   @if (!editable()) {
     <app-callout class="mt-4" tone="info">{{ 'checkIn.form.readOnly' | t }}</app-callout>
   } @else {
+    @if (p.identityStatus === 'rejected') {
+      <!-- The check-in cannot be sent again until these details change. -->
+      <app-callout id="guest-rejected" class="mt-4" tone="warning">
+        {{ 'checkIn.form.rejected' | t }}
+      </app-callout>
+    }
     <p class="mt-2 text-ink-muted text-pretty">{{ 'checkIn.form.intro' | t }}</p>
     <p class="mt-1 text-sm text-ink-subtle">{{ 'checkIn.form.requiredNote' | t }}</p>
   }

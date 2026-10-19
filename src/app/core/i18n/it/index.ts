@@ -305,6 +305,8 @@ export const IT: Translations<typeof EN> = {
       fix_other: '{count} campi da controllare. Guarda i campi evidenziati.',
       back: 'Tutti gli ospiti',
       readOnly: 'Questi dati non possono più essere modificati online.',
+      rejected:
+        'Il tuo host non ha potuto accettare questi dati. Correggili, poi invia di nuovo il check-in.',
       notFound: 'Questo ospite non fa più parte del check-in.',
     },
     fields: {
@@ -500,6 +502,8 @@ export const IT: Translations<typeof EN> = {
     verification: {
       title: 'Conferma che sei tu',
       text: 'Per proteggere le tue porte, inviamo un codice di 6 cifre all’indirizzo email della prenotazione.',
+      textGuide:
+        'Per proteggere le informazioni sul tuo arrivo, inviamo un codice di 6 cifre all’indirizzo email della prenotazione.',
       willSend: 'Lo invieremo a {destination}.',
       sentTo: 'Abbiamo inviato un codice a {destination}. Può volerci un minuto.',
       send: 'Inviami un codice via email',
@@ -513,6 +517,7 @@ export const IT: Translations<typeof EN> = {
       invalid:
         'Questo codice non è corretto o è scaduto. Controlla l’email più recente o chiedi un nuovo codice.',
       done: 'Grazie. Ora puoi aprire le tue porte.',
+      doneGuide: 'Grazie. Ora la guida mostra tutto ciò che il tuo host ha condiviso.',
       noDestination:
         'Non abbiamo un indirizzo email per questa prenotazione. Contatta il tuo host per aprire le porte.',
     },
@@ -550,6 +555,9 @@ export const IT: Translations<typeof EN> = {
       'Altre informazioni compariranno qui appena confermerai il codice ricevuto via email nella pagina Accesso: {sections}.',
     hiddenEnded:
       'Il tuo accesso alle porte è terminato, quindi queste informazioni non sono più visibili: {sections}.',
+    hiddenUnavailable:
+      'Al momento non è stato possibile caricare queste informazioni: {sections}. Riprova tra poco.',
+    verifyAction: 'Conferma il codice',
     recommendations: {
       heading: 'Consigli',
       categories: {

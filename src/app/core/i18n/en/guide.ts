@@ -25,6 +25,8 @@ export const guide = {
   hiddenVerification:
     'More appears here once you confirm the code from your email on the Access page: {sections}.',
   hiddenEnded: 'Your access to the doors has ended, so these are no longer shown: {sections}.',
+  hiddenUnavailable: 'These could not be loaded just now: {sections}. Try again in a moment.',
+  verifyAction: 'Confirm the code',
   recommendations: {
     heading: 'Recommendations',
     categories: {

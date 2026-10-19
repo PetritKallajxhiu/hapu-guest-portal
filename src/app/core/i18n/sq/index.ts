@@ -312,6 +312,8 @@ export const SQ: Translations<typeof EN> = {
       fix_other: '{count} fusha kërkojnë vëmendje. Kontrolloni fushat e shënuara.',
       back: 'Të gjithë mysafirët',
       readOnly: 'Këto të dhëna nuk mund të ndryshohen më online.',
+      rejected:
+        'Mikpritësi nuk i pranoi dot këto të dhëna. Korrigjojini, pastaj dërgojeni sërish regjistrimin.',
       notFound: 'Ky mysafir nuk është më pjesë e regjistrimit.',
     },
     fields: {
@@ -505,6 +507,8 @@ export const SQ: Translations<typeof EN> = {
     verification: {
       title: 'Konfirmoni që jeni ju',
       text: 'Për sigurinë e dyerve tuaja, dërgojmë një kod me 6 shifra në adresën e email-it të rezervimit.',
+      textGuide:
+        'Për sigurinë e udhëzimeve të mbërritjes, dërgojmë një kod me 6 shifra në adresën e email-it të rezervimit.',
       willSend: 'Do ta dërgojmë te {destination}.',
       sentTo: 'Dërguam një kod te {destination}. Mund të vonojë deri në një minutë.',
       send: 'Më dërgo një kod me email',
@@ -518,6 +522,7 @@ export const SQ: Translations<typeof EN> = {
       invalid:
         'Ky kod nuk është i saktë ose ka skaduar. Kontrolloni email-in më të fundit ose kërkoni një kod të ri.',
       done: 'Faleminderit. Tani mund t’i hapni dyert.',
+      doneGuide: 'Faleminderit. Udhëzuesi tani shfaq gjithçka që ndau mikpritësi.',
       noDestination:
         'Nuk kemi adresë email-i për këtë rezervim. Kontaktoni mikpritësin për të hapur dyert.',
     },
@@ -554,6 +559,8 @@ export const SQ: Translations<typeof EN> = {
     hiddenVerification:
       'Këtu do të shfaqen më shumë informacione sapo të konfirmoni kodin nga email-i te faqja Hyrja: {sections}.',
     hiddenEnded: 'Hyrja juaj në dyer ka përfunduar, ndaj këto nuk shfaqen më: {sections}.',
+    hiddenUnavailable: 'Këto nuk u ngarkuan dot tani: {sections}. Provoni përsëri pas pak.',
+    verifyAction: 'Konfirmo kodin',
     recommendations: {
       heading: 'Rekomandime',
       categories: {

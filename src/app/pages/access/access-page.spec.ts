@@ -78,6 +78,36 @@ describe('AccessPage', () => {
     expect(button('Open')).not.toBeNull();
   });
 
+  it('asks for the emailed code at a stay without doors, which opens the guide’s private parts', async () => {
+    const doorless = (verified: boolean) =>
+      makeAccess({
+        accessPoints: [],
+        verification: { required: true, verified, destination: 'a•••@example.com' },
+      });
+    const { fixture, element, api, button } = await render(() => Promise.resolve(doorless(false)));
+    api.confirmVerification.mockResolvedValue(doorless(true));
+    const card = element.querySelector('app-verification-card');
+    expect(card).not.toBeNull();
+    expect(text(card)).toContain('To keep your arrival details safe');
+    // The way to the arrival guide stays.
+    expect(text(element.querySelector('h2:not(#verification-heading)'))).toBe(
+      'No doors to open from your phone',
+    );
+
+    button('Email me a code')!.click();
+    await settle(fixture);
+    const input = element.querySelector<HTMLInputElement>('input[autocomplete=one-time-code]')!;
+    input.value = '123456';
+    input.dispatchEvent(new Event('input'));
+    element.querySelector('app-verification-card form')!.dispatchEvent(new Event('submit'));
+    await settle(fixture);
+    expect(api.confirmVerification).toHaveBeenCalledWith({ code: '123456' });
+    expect(element.querySelector('app-verification-card')).toBeNull();
+    expect(text(element.querySelector('#access-verified'))).toBe(
+      'Thank you. The guide now shows everything your host shared.',
+    );
+  });
+
   it('marks a wrong code on the field, in words', async () => {
     const { fixture, element, api, button } = await render(() => Promise.resolve(LOCKED));
     api.confirmVerification.mockRejectedValue(new ApiError(422, 'verification_invalid', 'nope'));

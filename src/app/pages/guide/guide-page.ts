@@ -7,7 +7,7 @@ import {
   inject,
   Injector,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import type {
   ConciergeSectionKey,
   GuestGuideHiddenReason,
@@ -24,6 +24,7 @@ import { HostLanguageNote } from '../../shell/host-language-note';
 import { LoadError, StaleNotice } from '../../shell/load-error';
 import { StatusView } from '../../shell/status-view';
 import { Badge } from '../../ui/badge';
+import { Button } from '../../ui/button';
 import { Callout } from '../../ui/callout';
 import { CopyField } from '../../ui/copy-field';
 import { Skeleton } from '../../ui/skeleton';
@@ -33,6 +34,7 @@ const HIDDEN_TEXT: Record<GuestGuideHiddenReason, TranslationKey> = {
   approval: 'guide.hidden',
   verification: 'guide.hiddenVerification',
   access_ended: 'guide.hiddenEnded',
+  unavailable: 'guide.hiddenUnavailable',
 };
 
 /**
@@ -44,11 +46,13 @@ const HIDDEN_TEXT: Record<GuestGuideHiddenReason, TranslationKey> = {
   selector: 'app-guide-page',
   imports: [
     Badge,
+    Button,
     Callout,
     CopyField,
     HostLanguageNote,
     LoadError,
     NgIcon,
+    RouterLink,
     Skeleton,
     StaleNotice,
     StatusView,

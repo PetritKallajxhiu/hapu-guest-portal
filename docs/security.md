@@ -65,6 +65,11 @@ minutes and 5 attempts, and binds the confirmation to that browser session. The
 portal shows a resend countdown (`resendAvailableAt`) and translated errors,
 and never stores the code.
 
+The same code opens the guide's private sections (where hosts keep arrival
+details and Wi-Fi), so the Access page offers it even at a stay without doors,
+and the guide links there while it withholds them for this reason
+(`hiddenReason: 'verification'`).
+
 ## Session and CSRF
 
 - The session is an `HttpOnly`, `Secure`, `SameSite=Strict` cookie path-scoped to

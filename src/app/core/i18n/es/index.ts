@@ -311,6 +311,8 @@ export const ES: Translations<typeof EN> = {
       fix_other: 'Hay {count} campos que revisar. Mira los campos marcados.',
       back: 'Todos los huéspedes',
       readOnly: 'Estos datos ya no se pueden cambiar en línea.',
+      rejected:
+        'Tu anfitrión no pudo aceptar estos datos. Corrígelos y vuelve a enviar tu check-in.',
       notFound: 'Este huésped ya no forma parte del check-in.',
     },
     fields: {
@@ -507,6 +509,8 @@ export const ES: Translations<typeof EN> = {
     verification: {
       title: 'Confirma que eres tú',
       text: 'Para proteger tus puertas, enviamos un código de 6 dígitos al correo electrónico de la reserva.',
+      textGuide:
+        'Para proteger la información de tu llegada, enviamos un código de 6 dígitos al correo electrónico de la reserva.',
       willSend: 'Lo enviaremos a {destination}.',
       sentTo: 'Enviamos un código a {destination}. Puede tardar un minuto en llegar.',
       send: 'Enviarme un código por correo',
@@ -520,6 +524,7 @@ export const ES: Translations<typeof EN> = {
       invalid:
         'Ese código no es correcto o ha caducado. Revisa el correo más reciente o pide un código nuevo.',
       done: 'Gracias. Ya puedes abrir tus puertas.',
+      doneGuide: 'Gracias. La guía ya muestra todo lo que compartió tu anfitrión.',
       noDestination:
         'No tenemos un correo electrónico para esta reserva. Contacta con tu anfitrión para abrir las puertas.',
     },
@@ -556,6 +561,9 @@ export const ES: Translations<typeof EN> = {
     hiddenVerification:
       'Aquí aparecerá más información en cuanto confirmes el código del correo en la página Acceso: {sections}.',
     hiddenEnded: 'Tu acceso a las puertas ha terminado, así que esto ya no se muestra: {sections}.',
+    hiddenUnavailable:
+      'No se pudo cargar esto en este momento: {sections}. Inténtalo de nuevo en un momento.',
+    verifyAction: 'Confirmar el código',
     recommendations: {
       heading: 'Recomendaciones',
       categories: {

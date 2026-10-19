@@ -83,6 +83,8 @@ export const access = {
   verification: {
     title: 'Confirm it is you',
     text: 'To keep your doors safe, we send a 6-digit code to the email address on the booking.',
+    textGuide:
+      'To keep your arrival details safe, we send a 6-digit code to the email address on the booking.',
     willSend: 'We will send it to {destination}.',
     sentTo: 'We sent a code to {destination}. It can take a minute to arrive.',
     send: 'Email me a code',
@@ -95,6 +97,7 @@ export const access = {
     format: 'Enter the 6 digits from the email.',
     invalid: 'That code is not right or has expired. Check the latest email or ask for a new code.',
     done: 'Thank you. You can now open your doors.',
+    doneGuide: 'Thank you. The guide now shows everything your host shared.',
     noDestination:
       'We have no email address for this booking. Contact your host to open the doors.',
   },

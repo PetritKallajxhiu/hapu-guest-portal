@@ -72,6 +72,8 @@ export const checkIn = {
     fix_other: '{count} fields need attention. Check the highlighted fields.',
     back: 'All guests',
     readOnly: 'These details can no longer be changed online.',
+    rejected:
+      'Your host could not accept these details. Correct them, then send your check-in again.',
     notFound: 'This guest is no longer part of the check-in.',
   },
   fields: {

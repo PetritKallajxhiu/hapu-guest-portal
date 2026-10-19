@@ -68,7 +68,29 @@
   }
 
   @if (hiddenText(); as text) {
-    <app-callout class="mt-4" tone="info">{{ text }}</app-callout>
+    <app-callout class="mt-4" tone="info">
+      {{ text }}
+      @if (c.hiddenReason === 'verification') {
+        <!-- The code is confirmed on the Access page, doors or not. -->
+        <div calloutActions>
+          <a appButton variant="primary" size="sm" routerLink="/stay/access">
+            {{ 'guide.verifyAction' | t }}
+          </a>
+        </div>
+      } @else if (c.hiddenReason === 'unavailable') {
+        <div calloutActions>
+          <button
+            type="button"
+            appButton
+            size="sm"
+            [loading]="concierge.loading()"
+            (click)="load()"
+          >
+            {{ 'common.actions.retry' | t }}
+          </button>
+        </div>
+      }
+    </app-callout>
   }
 
   @if (c.recommendations.length) {

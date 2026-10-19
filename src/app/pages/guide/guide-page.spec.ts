@@ -95,6 +95,16 @@ describe('GuidePage', () => {
     expect(text(unverified)).toContain(
       'More appears here once you confirm the code from your email on the Access page: Arrival.',
     );
+    // The Access page takes the code whether or not the stay has doors.
+    const confirm = unverified.querySelector('app-callout a');
+    expect(text(confirm)).toBe('Confirm the code');
+    expect(confirm?.getAttribute('href')).toBe('/stay/access');
+    TestBed.resetTestingModule();
+    const unavailable = await render(makeConcierge({ hiddenReason: 'unavailable' }));
+    expect(text(unavailable)).toContain(
+      'These could not be loaded just now: Arrival. Try again in a moment.',
+    );
+    expect(text(unavailable.querySelector('app-callout button'))).toBe('Try again');
     TestBed.resetTestingModule();
     const ended = await render(makeConcierge({ hiddenReason: 'access_ended' }), 'sq');
     expect(text(ended)).toContain(

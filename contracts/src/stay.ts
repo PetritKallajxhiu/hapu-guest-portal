@@ -122,10 +122,17 @@ export interface GuestRecommendation {
 /**
  * Why private guide content is withheld from this session: the check-in is
  * not accepted yet (`approval`), the property asks for the emailed code and
- * this browser has not confirmed it (`verification`), or the stay's door
- * access has ended or was revoked (`access_ended`).
+ * this browser has not confirmed it (`verification`), the stay's door
+ * access has ended or was revoked (`access_ended`), or the stay's door
+ * access could not be checked just now (`unavailable`; asking again later
+ * may show it).
  */
-export const GUEST_GUIDE_HIDDEN_REASONS = ['approval', 'verification', 'access_ended'] as const;
+export const GUEST_GUIDE_HIDDEN_REASONS = [
+  'approval',
+  'verification',
+  'access_ended',
+  'unavailable',
+] as const;
 export type GuestGuideHiddenReason = (typeof GUEST_GUIDE_HIDDEN_REASONS)[number];
 
 export interface GuestConcierge {

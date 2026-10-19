@@ -308,6 +308,8 @@ export const DE: Translations<typeof EN> = {
       fix_other: '{count} Felder müssen geprüft werden. Sehen Sie sich die markierten Felder an.',
       back: 'Alle Gäste',
       readOnly: 'Diese Angaben lassen sich online nicht mehr ändern.',
+      rejected:
+        'Ihr Gastgeber konnte diese Angaben nicht akzeptieren. Korrigieren Sie sie und senden Sie Ihren Check-in dann erneut.',
       notFound: 'Dieser Gast gehört nicht mehr zum Check-in.',
     },
     fields: {
@@ -504,6 +506,8 @@ export const DE: Translations<typeof EN> = {
     verification: {
       title: 'Bestätigen Sie, dass Sie es sind',
       text: 'Zum Schutz Ihrer Türen senden wir einen 6-stelligen Code an die E-Mail-Adresse der Buchung.',
+      textGuide:
+        'Zum Schutz Ihrer Anreiseinformationen senden wir einen 6-stelligen Code an die E-Mail-Adresse der Buchung.',
       willSend: 'Wir senden ihn an {destination}.',
       sentTo: 'Wir haben einen Code an {destination} gesendet. Das kann eine Minute dauern.',
       send: 'Code per E-Mail senden',
@@ -517,6 +521,7 @@ export const DE: Translations<typeof EN> = {
       invalid:
         'Dieser Code stimmt nicht oder ist abgelaufen. Prüfen Sie die neueste E-Mail oder fordern Sie einen neuen Code an.',
       done: 'Danke. Sie können Ihre Türen jetzt öffnen.',
+      doneGuide: 'Danke. Die Gästeinfo zeigt jetzt alles, was Ihr Gastgeber teilt.',
       noDestination:
         'Für diese Buchung haben wir keine E-Mail-Adresse. Wenden Sie sich an Ihren Gastgeber, um die Türen zu öffnen.',
     },
@@ -554,6 +559,9 @@ export const DE: Translations<typeof EN> = {
       'Weitere Informationen erscheinen hier, sobald Sie auf der Seite „Zugang“ den Code aus Ihrer E-Mail bestätigt haben: {sections}.',
     hiddenEnded:
       'Ihr Zugang zu den Türen ist beendet, daher wird Folgendes nicht mehr angezeigt: {sections}.',
+    hiddenUnavailable:
+      'Folgendes konnte gerade nicht geladen werden: {sections}. Versuchen Sie es gleich noch einmal.',
+    verifyAction: 'Code bestätigen',
     recommendations: {
       heading: 'Empfehlungen',
       categories: {
