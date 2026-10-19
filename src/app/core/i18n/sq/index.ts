@@ -500,6 +500,7 @@ export const SQ: Translations<typeof EN> = {
       notReady: 'Kodi juaj po përgatitet. Do të jetë gati para se të mbërrini.',
     },
     manual: 'Ndiqni udhëzimet e mikpritësit për këtë derë.',
+    manualVerifyFirst: 'Konfirmoni më sipër kodin nga email-i për të parë si të hyni nga kjo derë.',
     instructions: 'Si të hyni',
     verification: {
       title: 'Konfirmoni që jeni ju',
@@ -550,6 +551,9 @@ export const SQ: Translations<typeof EN> = {
     },
     hidden:
       'Këtu do të shfaqen më shumë informacione sapo mikpritësi të miratojë regjistrimin: {sections}.',
+    hiddenVerification:
+      'Këtu do të shfaqen më shumë informacione sapo të konfirmoni kodin nga email-i te faqja Hyrja: {sections}.',
+    hiddenEnded: 'Hyrja juaj në dyer ka përfunduar, ndaj këto nuk shfaqen më: {sections}.',
     recommendations: {
       heading: 'Rekomandime',
       categories: {
@@ -672,6 +676,8 @@ export const SQ: Translations<typeof EN> = {
     verificationInvalid:
       'Ky kod nuk është i saktë ose ka skaduar. Kontrolloni email-in më të fundit ose kërkoni një kod të ri.',
     verificationRequired: 'Konfirmoni fillimisht kodin nga email-i.',
+    verificationLocked:
+      'Me këtë lidhje u futën shumë kode të gabuara. Kërkojini mikpritësit t’ju dërgojë një lidhje të re.',
     accessNotAvailable: 'Kjo derë nuk mund të hapet nga telefoni. Ndiqni udhëzimet e mikpritësit.',
     accessNotYetActive: 'Kjo derë nuk hapet ende. Kontrolloni orën kur hapet.',
     accessEnded: 'Hyrja në këtë derë ka përfunduar.',

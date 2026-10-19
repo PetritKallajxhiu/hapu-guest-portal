@@ -494,6 +494,8 @@ export const IT: Translations<typeof EN> = {
       notReady: 'Il tuo codice è in preparazione. Sarà pronto prima del tuo arrivo.',
     },
     manual: 'Segui le istruzioni del tuo host per questa porta.',
+    manualVerifyFirst:
+      'Conferma prima il codice ricevuto via email qui sopra per vedere come entrare da questa porta.',
     instructions: 'Come entrare',
     verification: {
       title: 'Conferma che sei tu',
@@ -544,6 +546,10 @@ export const IT: Translations<typeof EN> = {
     },
     hidden:
       'Altre informazioni compariranno qui appena il tuo host approverà il check-in: {sections}.',
+    hiddenVerification:
+      'Altre informazioni compariranno qui appena confermerai il codice ricevuto via email nella pagina Accesso: {sections}.',
+    hiddenEnded:
+      'Il tuo accesso alle porte è terminato, quindi queste informazioni non sono più visibili: {sections}.',
     recommendations: {
       heading: 'Consigli',
       categories: {
@@ -666,6 +672,8 @@ export const IT: Translations<typeof EN> = {
     verificationInvalid:
       'Questo codice non è corretto o è scaduto. Controlla l’email più recente o chiedi un nuovo codice.',
     verificationRequired: 'Conferma prima il codice ricevuto via email.',
+    verificationLocked:
+      'Con questo link sono stati inseriti troppi codici errati. Chiedi al tuo host di inviarti un nuovo link.',
     accessNotAvailable:
       'Questa porta non si può aprire dal telefono. Segui le istruzioni del tuo host.',
     accessNotYetActive: 'Questa porta non si apre ancora. Controlla l’orario di apertura.',

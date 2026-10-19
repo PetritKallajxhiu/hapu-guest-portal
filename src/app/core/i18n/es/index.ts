@@ -501,6 +501,8 @@ export const ES: Translations<typeof EN> = {
       notReady: 'Estamos preparando tu código. Estará listo antes de tu llegada.',
     },
     manual: 'Sigue las instrucciones de tu anfitrión para esta puerta.',
+    manualVerifyFirst:
+      'Confirma primero el código del correo de arriba para ver cómo entrar por esta puerta.',
     instructions: 'Cómo entrar',
     verification: {
       title: 'Confirma que eres tú',
@@ -551,6 +553,9 @@ export const ES: Translations<typeof EN> = {
     },
     hidden:
       'Aquí aparecerá más información en cuanto tu anfitrión apruebe tu check-in: {sections}.',
+    hiddenVerification:
+      'Aquí aparecerá más información en cuanto confirmes el código del correo en la página Acceso: {sections}.',
+    hiddenEnded: 'Tu acceso a las puertas ha terminado, así que esto ya no se muestra: {sections}.',
     recommendations: {
       heading: 'Recomendaciones',
       categories: {
@@ -674,6 +679,8 @@ export const ES: Translations<typeof EN> = {
     verificationInvalid:
       'Ese código no es correcto o ha caducado. Revisa el correo más reciente o pide un código nuevo.',
     verificationRequired: 'Confirma primero el código que te enviamos por correo.',
+    verificationLocked:
+      'Se han introducido demasiados códigos incorrectos con este enlace. Pide a tu anfitrión que te envíe un enlace nuevo.',
     accessNotAvailable:
       'Esta puerta no se puede abrir desde tu teléfono. Sigue las instrucciones de tu anfitrión.',
     accessNotYetActive: 'Esta puerta todavía no se abre. Comprueba a qué hora se abre.',

@@ -8,7 +8,11 @@ import {
   Injector,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import type { ConciergeSectionKey, GuestRecommendation } from '@hapu/guest-contracts';
+import type {
+  ConciergeSectionKey,
+  GuestGuideHiddenReason,
+  GuestRecommendation,
+} from '@hapu/guest-contracts';
 import { NgIcon } from '@ng-icons/core';
 import { focusPageHeading } from '../../core/a11y/page-focus';
 import { GuestApi } from '../../core/api/guest-api';
@@ -23,6 +27,13 @@ import { Badge } from '../../ui/badge';
 import { Callout } from '../../ui/callout';
 import { CopyField } from '../../ui/copy-field';
 import { Skeleton } from '../../ui/skeleton';
+
+/** What the guest is told about private sections they cannot see yet, by why. */
+const HIDDEN_TEXT: Record<GuestGuideHiddenReason, TranslationKey> = {
+  approval: 'guide.hidden',
+  verification: 'guide.hiddenVerification',
+  access_ended: 'guide.hiddenEnded',
+};
 
 /**
  * `/stay/guide`: the host's welcome, Wi-Fi with copy buttons, house rules and
@@ -62,11 +73,12 @@ export class GuidePage {
   });
 
   protected readonly hiddenText = computed(() => {
-    const hidden = this.concierge.value()?.hiddenUntilApproval ?? [];
+    const concierge = this.concierge.value();
+    const hidden = concierge?.hiddenUntilApproval ?? [];
     if (!hidden.length) return null;
     const names = hidden.map((key) => this.i18n.t(this.sectionKey(key)));
     const list = this.i18n.list(names);
-    return this.i18n.t('guide.hidden', { sections: list });
+    return this.i18n.t(HIDDEN_TEXT[concierge?.hiddenReason ?? 'approval'], { sections: list });
   });
 
   constructor() {

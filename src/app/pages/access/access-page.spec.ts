@@ -92,6 +92,19 @@ describe('AccessPage', () => {
     expect(text(element)).toContain('That code is not right or has expired.');
   });
 
+  it('tells the guest to ask for a new link once the link has used up its wrong codes', async () => {
+    const { fixture, element, api, button } = await render(() => Promise.resolve(LOCKED));
+    const locked = new ApiError(429, 'verification_locked', 'Ask your host for a new link.');
+    expect(locked.transient).toBe(false);
+    api.sendVerificationCode.mockRejectedValue(locked);
+    button('Email me a code')!.click();
+    await settle(fixture);
+    expect(text(element)).toContain(
+      'Too many wrong codes were entered with this link. Ask your host to send you a new link.',
+    );
+    expect(text(element)).not.toContain('Wait a minute');
+  });
+
   it('reloads the doors when an unlock shows they changed', async () => {
     let calls = 0;
     const { fixture, api, button } = await render(() =>

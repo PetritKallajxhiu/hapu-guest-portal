@@ -17,6 +17,7 @@ const BY_CODE: Partial<Record<ErrorCode, TranslationKey>> = {
   document_rejected: 'errors.documentRejected',
   verification_invalid: 'errors.verificationInvalid',
   verification_required: 'errors.verificationRequired',
+  verification_locked: 'errors.verificationLocked',
   access_not_available: 'errors.accessNotAvailable',
   access_not_yet_active: 'errors.accessNotYetActive',
   access_expired: 'errors.accessEnded',

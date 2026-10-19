@@ -65,6 +65,19 @@ describe('DoorCard', () => {
     }
   });
 
+  it('tells a guest at a key-box door to confirm the emailed code before the instructions appear', async () => {
+    const keyBox = makeDoor({ method: 'manual', instructions: '' });
+    const pending = await render(keyBox, true);
+    expect(text(pending.element)).toContain(
+      'Confirm the code from your email above to see how to get in through this door.',
+    );
+    expect(text(pending.element)).not.toContain('Follow your host’s instructions for this door.');
+    TestBed.resetTestingModule();
+    const verified = await render(makeDoor({ method: 'manual', instructions: 'Key box: 2468' }));
+    expect(text(verified.element)).toContain('Follow your host’s instructions for this door.');
+    expect(text(verified.element)).toContain('Key box: 2468');
+  });
+
   it('includes the door name in the button’s accessible name', async () => {
     const { openButton } = await render(makeDoor());
     expect(text(openButton())).toBe('Open Main entrance');

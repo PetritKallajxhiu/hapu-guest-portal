@@ -22,6 +22,9 @@ export const guide = {
     waste: 'Rubbish and recycling',
   },
   hidden: 'More appears here once your host approves your check-in: {sections}.',
+  hiddenVerification:
+    'More appears here once you confirm the code from your email on the Access page: {sections}.',
+  hiddenEnded: 'Your access to the doors has ended, so these are no longer shown: {sections}.',
   recommendations: {
     heading: 'Recommendations',
     categories: {

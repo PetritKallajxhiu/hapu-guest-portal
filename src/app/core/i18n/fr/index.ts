@@ -504,6 +504,8 @@ export const FR: Translations<typeof EN> = {
       notReady: 'Votre code est en préparation. Il sera prêt avant votre arrivée.',
     },
     manual: 'Suivez les instructions de votre hôte pour cette porte.',
+    manualVerifyFirst:
+      'Confirmez d’abord le code reçu par e-mail ci-dessus pour voir comment entrer par cette porte.',
     instructions: 'Comment entrer',
     verification: {
       title: 'Confirmez votre identité',
@@ -554,6 +556,10 @@ export const FR: Translations<typeof EN> = {
     },
     hidden:
       'D’autres informations apparaîtront ici dès que votre hôte aura validé votre enregistrement\u202f: {sections}.',
+    hiddenVerification:
+      'D’autres informations apparaîtront ici dès que vous aurez confirmé le code reçu par e-mail sur la page Accès\u202f: {sections}.',
+    hiddenEnded:
+      'Votre accès aux portes est terminé, ces informations ne sont donc plus affichées\u202f: {sections}.',
     recommendations: {
       heading: 'Recommandations',
       categories: {
@@ -677,6 +683,8 @@ export const FR: Translations<typeof EN> = {
     verificationInvalid:
       'Ce code est incorrect ou a expiré. Consultez le dernier e-mail ou demandez un nouveau code.',
     verificationRequired: 'Confirmez d’abord le code reçu par e-mail.',
+    verificationLocked:
+      'Trop de codes erronés ont été saisis avec ce lien. Demandez un nouveau lien à votre hôte.',
     accessNotAvailable:
       'Cette porte ne peut pas être ouverte depuis votre téléphone. Suivez les instructions de votre hôte.',
     accessNotYetActive: 'Cette porte ne s’ouvre pas encore. Vérifiez l’heure d’ouverture.',

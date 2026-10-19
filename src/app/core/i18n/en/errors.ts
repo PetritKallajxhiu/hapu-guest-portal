@@ -19,6 +19,8 @@ export const errors = {
   verificationInvalid:
     'That code is not right or has expired. Check the latest email or ask for a new code.',
   verificationRequired: 'Confirm the code from your email first.',
+  verificationLocked:
+    'Too many wrong codes were entered with this link. Ask your host to send you a new link.',
   accessNotAvailable:
     'This door cannot be opened from your phone. Follow your host’s instructions.',
   accessNotYetActive: 'This door does not open yet. Check the time it opens.',

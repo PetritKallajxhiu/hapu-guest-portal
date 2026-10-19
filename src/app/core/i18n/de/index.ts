@@ -498,6 +498,8 @@ export const DE: Translations<typeof EN> = {
       notReady: 'Ihr Code wird vorbereitet. Er ist vor Ihrer Ankunft bereit.',
     },
     manual: 'Folgen Sie für diese Tür den Hinweisen Ihres Gastgebers.',
+    manualVerifyFirst:
+      'Bestätigen Sie oben den Code aus Ihrer E-Mail, um zu sehen, wie Sie durch diese Tür hineinkommen.',
     instructions: 'So kommen Sie hinein',
     verification: {
       title: 'Bestätigen Sie, dass Sie es sind',
@@ -548,6 +550,10 @@ export const DE: Translations<typeof EN> = {
     },
     hidden:
       'Weitere Informationen erscheinen hier, sobald Ihr Gastgeber Ihren Check-in bestätigt: {sections}.',
+    hiddenVerification:
+      'Weitere Informationen erscheinen hier, sobald Sie auf der Seite „Zugang“ den Code aus Ihrer E-Mail bestätigt haben: {sections}.',
+    hiddenEnded:
+      'Ihr Zugang zu den Türen ist beendet, daher wird Folgendes nicht mehr angezeigt: {sections}.',
     recommendations: {
       heading: 'Empfehlungen',
       categories: {
@@ -675,6 +681,8 @@ export const DE: Translations<typeof EN> = {
     verificationInvalid:
       'Dieser Code stimmt nicht oder ist abgelaufen. Prüfen Sie die neueste E-Mail oder fordern Sie einen neuen Code an.',
     verificationRequired: 'Bestätigen Sie zuerst den Code aus Ihrer E-Mail.',
+    verificationLocked:
+      'Mit diesem Link wurden zu viele falsche Codes eingegeben. Bitten Sie Ihren Gastgeber um einen neuen Link.',
     accessNotAvailable:
       'Diese Tür lässt sich nicht per Telefon öffnen. Folgen Sie den Hinweisen Ihres Gastgebers.',
     accessNotYetActive: 'Diese Tür öffnet noch nicht. Sehen Sie nach, ab wann sie öffnet.',

@@ -90,6 +90,18 @@ describe('GuidePage', () => {
     );
   });
 
+  it('says why private sections are withheld when it is not the approval', async () => {
+    const unverified = await render(makeConcierge({ hiddenReason: 'verification' }));
+    expect(text(unverified)).toContain(
+      'More appears here once you confirm the code from your email on the Access page: Arrival.',
+    );
+    TestBed.resetTestingModule();
+    const ended = await render(makeConcierge({ hiddenReason: 'access_ended' }), 'sq');
+    expect(text(ended)).toContain(
+      'Hyrja juaj në dyer ka përfunduar, ndaj këto nuk shfaqen më: Mbërritja.',
+    );
+  });
+
   it('tells a guest reading German that the host wrote in English', async () => {
     const element = await render(makeConcierge(), 'de');
     expect(text(element)).toContain('Ihr Gastgeber hat dies auf Englisch verfasst.');

@@ -133,6 +133,8 @@ export const ERROR_CODES = [
   'guest_session_expired',
   'verification_required',
   'verification_invalid',
+  /** The link used up its wrong step-up codes: only a new link from the host passes step-up. */
+  'verification_locked',
   // Check-in
   'check_in_closed',
   'check_in_incomplete',
@@ -153,6 +155,8 @@ export const ERROR_CODES = [
   'provider_auth_failed',
   'integration_disabled',
   'simulator_only',
+  /** A provider account cannot be disconnected while a keypad code on its devices may still work. */
+  'integration_codes_pending',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

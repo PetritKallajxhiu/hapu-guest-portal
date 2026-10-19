@@ -119,6 +119,15 @@ export interface GuestRecommendation {
   location: { lat: number; lng: number } | null;
 }
 
+/**
+ * Why private guide content is withheld from this session: the check-in is
+ * not accepted yet (`approval`), the property asks for the emailed code and
+ * this browser has not confirmed it (`verification`), or the stay's door
+ * access has ended or was revoked (`access_ended`).
+ */
+export const GUEST_GUIDE_HIDDEN_REASONS = ['approval', 'verification', 'access_ended'] as const;
+export type GuestGuideHiddenReason = (typeof GUEST_GUIDE_HIDDEN_REASONS)[number];
+
 export interface GuestConcierge {
   welcome: string;
   sections: GuestConciergeSection[];
@@ -128,8 +137,14 @@ export interface GuestConcierge {
     notes: string;
   } | null;
   recommendations: GuestRecommendation[];
-  /** Unlocked only after check-in approval when the host marks sections private. */
+  /**
+   * Sections (and `wifi`) the host marked private and this session may not
+   * see yet: they open with the check-in's approval, on a verified browser
+   * where the property asks for it, and only while the stay's door access lasts.
+   */
   hiddenUntilApproval: ConciergeSectionKey[];
+  /** Why `hiddenUntilApproval` is not empty; `null` (or absent, from older servers) otherwise. */
+  hiddenReason?: GuestGuideHiddenReason | null;
 }
 
 export const SERVICE_PRICING = ['free', 'fixed', 'per_night', 'per_person', 'on_request'] as const;

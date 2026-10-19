@@ -77,6 +77,8 @@ export const access = {
     notReady: 'Your code is being prepared. It will be ready before you arrive.',
   },
   manual: 'Follow your host’s instructions for this door.',
+  manualVerifyFirst:
+    'Confirm the code from your email above to see how to get in through this door.',
   instructions: 'How to get in',
   verification: {
     title: 'Confirm it is you',

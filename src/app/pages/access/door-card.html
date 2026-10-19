@@ -141,7 +141,14 @@
           }
         }
         @default {
-          <p class="mt-4 text-ink">{{ 'access.manual' | t }}</p>
+          @if (verificationPending()) {
+            <!-- Where the host asks for the emailed code, the instructions come with it. -->
+            <p class="mt-4 rounded-control bg-surface-sunken px-4 py-3 text-ink">
+              {{ 'access.manualVerifyFirst' | t }}
+            </p>
+          } @else {
+            <p class="mt-4 text-ink">{{ 'access.manual' | t }}</p>
+          }
         }
       }
     }
