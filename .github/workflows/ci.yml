@@ -20,6 +20,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          # v5 turns on caching when package.json names a package manager, which
+          # runs pnpm before the next step enables it. The pnpm store is cached below.
+          package-manager-cache: false
       - name: Enable pnpm
         run: corepack enable pnpm
       - uses: actions/cache@v4
