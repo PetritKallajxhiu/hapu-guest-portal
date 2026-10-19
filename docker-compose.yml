@@ -1,4 +1,4 @@
-# Runs the production guest portal behind nginx on http://localhost:8081.
+# Runs the production guest portal behind nginx on http://localhost:8091.
 # Start the platform first, from hapu-host-platform:  docker compose --profile app up -d --build
 # This container joins that project's `hapu` network and proxies /api/v1/guest to http://api:3000.
 name: hapu-guest-portal
@@ -7,7 +7,7 @@ services:
   guest:
     build: .
     ports:
-      - '8081:80'
+      - '8091:80'
     environment:
       API_UPSTREAM: http://api:3000
 

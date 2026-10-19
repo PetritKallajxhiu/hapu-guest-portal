@@ -38,14 +38,14 @@ The API and the security model live in [hapu-host-platform](../hapu-host-platfor
 ```bash
 corepack enable pnpm
 pnpm install
-pnpm dev          # http://localhost:4300, API proxied to http://localhost:3000
+pnpm dev          # http://localhost:4310, API proxied to http://localhost:3100
 ```
 
 ## Scripts
 
 | Command                                        | What it does                                                                                                                |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                     | Dev server on port 4300; `/api/v1/guest` is proxied to `http://localhost:3000` (`proxy.conf.json`)                          |
+| `pnpm dev`                                     | Dev server on port 4310; `/api/v1/guest` is proxied to `http://localhost:3100` (`proxy.conf.json`)                          |
 | `pnpm build`                                   | Production build into `dist/guest/browser` (budget: 400 kB initial warning)                                                 |
 | `pnpm test`                                    | Unit tests (Vitest), then the contracts package's tests                                                                     |
 | `pnpm e2e`                                     | Playwright guest journey against a running stack; skipped unless `E2E_BASE_URL` is set ([docs/testing.md](docs/testing.md)) |
@@ -83,16 +83,16 @@ repository is not next to this one, as on CI.
 
 1. Start the platform (from `hapu-host-platform`): MongoDB, then the API on port 3000
    (`pnpm dev` there, or `docker compose --profile app up -d` for everything in Docker).
-   The API's `GUEST_PORTAL_URL` defaults to `http://localhost:4300`, so guest links
+   The API's `GUEST_PORTAL_URL` defaults to `http://localhost:4310`, so guest links
    it creates point at this dev server.
 2. Start the portal: `pnpm dev`. The dev server proxies `/api/v1/guest` to
-   `http://localhost:3000` (`proxy.conf.json`), so the guest session cookie and the
-   XSRF cookie are first-party on `localhost:4300`, as in production.
+   `http://localhost:3100` (`proxy.conf.json`), so the guest session cookie and the
+   XSRF cookie are first-party on `localhost:4310`, as in production.
 3. In the host dashboard, open a reservation, create its guest link, and open
-   that link (`http://localhost:4300/g/<secret>`), ideally in your browser's
+   that link (`http://localhost:4310/g/<secret>`), ideally in your browser's
    device emulation or on a phone on the same network.
 
-Opening `http://localhost:4300/` without a link shows "Open the link from your
+Opening `http://localhost:4310/` without a link shows "Open the link from your
 host", which is also what a guest sees.
 
 ## Docker
@@ -105,7 +105,7 @@ proxies `/api/v1/guest/` (and nothing else of the API) to `API_UPSTREAM`.
 ```bash
 docker build -t hapu-guest-portal .
 # With the platform running in Docker (it creates the `hapu` network):
-docker compose up -d --build        # http://localhost:8081, proxies to http://api:3000
+docker compose up -d --build        # http://localhost:8091, proxies to http://api:3000
 ```
 
 ## Deployment

@@ -30,7 +30,7 @@ separate from the host dashboard. On the API set:
 
 ```bash
 docker build -t hapu-guest-portal .
-docker run -d -p 8081:80 -e API_UPSTREAM=http://api:3000 hapu-guest-portal
+docker run -d -p 8091:80 -e API_UPSTREAM=http://api:3000 hapu-guest-portal
 ```
 
 | Variable       | Default           | Meaning                                                                         |
@@ -46,7 +46,7 @@ The image is `nginx:1.31.2` with:
 `docker-compose.yml` runs the image next to hapu-host-platform's Docker stack
 (it joins that project's `hapu` network): start the platform with
 `docker compose --profile app up -d` there, then `docker compose up -d --build`
-here; the portal is on `http://localhost:8081`.
+here; the portal is on `http://localhost:8091`.
 
 ### What the nginx template does
 

@@ -44,7 +44,7 @@ skipped, so `pnpm e2e` is safe anywhere.
 
 | Variable                | Meaning                                                                                                                              |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `E2E_BASE_URL`          | Portal origin, e.g. `http://localhost:4300` (dev server) or `http://localhost:8081` (Docker image). Required.                        |
+| `E2E_BASE_URL`          | Portal origin, e.g. `http://localhost:4310` (dev server) or `http://localhost:8091` (Docker image). Required.                        |
 | `E2E_GUEST_LINK`        | A guest link of a seeded reservation (full URL, `/g/<secret>` or the secret). Without it only the link-problem and header tests run. |
 | `E2E_SUBMIT_CHECK_IN=1` | Also tick the required consents and send the check-in (changes the reservation's state).                                             |
 | `E2E_UNLOCK=1`          | Also press Open on the first door that offers it. Use a property whose doors are development simulators.                             |
@@ -57,8 +57,8 @@ Typical local run, with the platform's API on port 3000 and `pnpm dev` here:
 
 ```bash
 # Create the reservation's guest link in the host dashboard, then:
-E2E_BASE_URL=http://localhost:4300 \
-E2E_GUEST_LINK='http://localhost:4300/g/<secret>' \
+E2E_BASE_URL=http://localhost:4310 \
+E2E_GUEST_LINK='http://localhost:4310/g/<secret>' \
 pnpm e2e
 ```
 
@@ -66,8 +66,8 @@ Against the Docker image (platform in Docker with `--profile app`, then
 `docker compose up -d --build` here):
 
 ```bash
-E2E_BASE_URL=http://localhost:8081 E2E_CHECK_HEADERS=1 \
-E2E_GUEST_LINK='http://localhost:8081/g/<secret>' pnpm e2e
+E2E_BASE_URL=http://localhost:8091 E2E_CHECK_HEADERS=1 \
+E2E_GUEST_LINK='http://localhost:8091/g/<secret>' pnpm e2e
 ```
 
 (Set the API's `GUEST_PORTAL_URL` to the portal origin you test, so the
