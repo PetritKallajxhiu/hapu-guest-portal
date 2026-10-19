@@ -30,13 +30,8 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.css"
-            ],
-            "conditions": [
-              "@hapu/source",
-              "module"
-            ]
+            "styles": ["src/styles.css"],
+            "conditions": ["@hapu/source", "module"]
           },
           "configurations": {
             "production": {
@@ -85,9 +80,7 @@
             "proxyConfig": "proxy.conf.json",
             "port": 4310,
             "prebundle": {
-              "exclude": [
-                "@hapu/guest-contracts"
-              ]
+              "exclude": ["@hapu/guest-contracts"]
             }
           }
         },
