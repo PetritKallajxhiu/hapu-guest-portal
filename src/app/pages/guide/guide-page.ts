@@ -38,6 +38,18 @@ const HIDDEN_TEXT: Record<GuestGuideHiddenReason, TranslationKey> = {
 };
 
 /**
+ * The text for why sections are withheld. A reason this build does not know
+ * yet (an API released ahead of the portal that explains it) gets a neutral
+ * text rather than breaking the page.
+ */
+function hiddenTextKey(reason: string | null | undefined): TranslationKey {
+  if (!reason) return HIDDEN_TEXT.approval;
+  return Object.hasOwn(HIDDEN_TEXT, reason)
+    ? HIDDEN_TEXT[reason as GuestGuideHiddenReason]
+    : 'guide.hiddenOther';
+}
+
+/**
  * `/stay/guide`: the host's welcome, Wi-Fi with copy buttons, house rules and
  * the other sections, and recommendations. Host texts are plain text (line
  * breaks kept, never HTML) marked with the language they were written in.
@@ -82,7 +94,7 @@ export class GuidePage {
     if (!hidden.length) return null;
     const names = hidden.map((key) => this.i18n.t(this.sectionKey(key)));
     const list = this.i18n.list(names);
-    return this.i18n.t(HIDDEN_TEXT[concierge?.hiddenReason ?? 'approval'], { sections: list });
+    return this.i18n.t(hiddenTextKey(concierge?.hiddenReason), { sections: list });
   });
 
   constructor() {

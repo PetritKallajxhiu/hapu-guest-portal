@@ -563,6 +563,7 @@ export const ES: Translations<typeof EN> = {
     hiddenEnded: 'Tu acceso a las puertas ha terminado, así que esto ya no se muestra: {sections}.',
     hiddenUnavailable:
       'No se pudo cargar esto en este momento: {sections}. Inténtalo de nuevo en un momento.',
+    hiddenOther: 'Esto no se muestra en este momento: {sections}.',
     verifyAction: 'Confirmar el código',
     recommendations: {
       heading: 'Recomendaciones',

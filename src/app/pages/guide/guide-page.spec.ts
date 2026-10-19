@@ -112,6 +112,18 @@ describe('GuidePage', () => {
     );
   });
 
+  it('still renders the guide for a reason this build does not know yet', async () => {
+    // An API released ahead of the portal may send a reason added after this build.
+    const later = makeConcierge({
+      hiddenReason: 'stay_paused' as unknown as GuestConcierge['hiddenReason'],
+    });
+    const element = await render(later);
+    expect(text(element)).toContain('These are not shown at the moment: Arrival.');
+    expect(element.querySelector('#guide-recommendations')).not.toBeNull();
+    TestBed.resetTestingModule();
+    expect(text(await render(later, 'sq'))).toContain('Këto nuk shfaqen për momentin: Mbërritja.');
+  });
+
   it('tells a guest reading German that the host wrote in English', async () => {
     const element = await render(makeConcierge(), 'de');
     expect(text(element)).toContain('Ihr Gastgeber hat dies auf Englisch verfasst.');

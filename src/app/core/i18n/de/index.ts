@@ -561,6 +561,7 @@ export const DE: Translations<typeof EN> = {
       'Ihr Zugang zu den Türen ist beendet, daher wird Folgendes nicht mehr angezeigt: {sections}.',
     hiddenUnavailable:
       'Folgendes konnte gerade nicht geladen werden: {sections}. Versuchen Sie es gleich noch einmal.',
+    hiddenOther: 'Folgendes wird im Moment nicht angezeigt: {sections}.',
     verifyAction: 'Code bestätigen',
     recommendations: {
       heading: 'Empfehlungen',

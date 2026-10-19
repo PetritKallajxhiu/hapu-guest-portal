@@ -118,8 +118,9 @@ body (a gateway error page), the status decides: `0` network, `401`
   maps back to that guest's form. Messages are replaced by translated ones.
 - **Check-in**: `check_in_closed`, `check_in_incomplete` (the portal reloads the
   check-in), `consent_required` (the consent boxes are marked), `document_rejected`.
-  A guest whose identity the host rejected cannot be sent again unchanged
-  (`guests.<guestId>.identity`); that guest's form says the details must change.
+  A guest whose identity the host rejected cannot be sent again until that
+  guest's details or photos are edited (`guests.<guestId>.identity`; any edit
+  counts); that guest's form says the details must change.
 - **Access**: `verification_required`, `verification_invalid` (shown on the code
   field), `access_not_yet_active`, `access_expired`, `access_revoked`,
   `check_in_required`, `approval_required`, `device_offline`, `device_busy`,
@@ -190,5 +191,6 @@ assumes, beyond the types:
 - `422` field paths: the guest's own field names for `PUT /check-in/guests/:id`, `guests.<guestId>.<field>` for `POST /check-in/submit`.
 - Unlock: a repeated `Idempotency-Key` returns the original command; `pending` commands can be polled; `unknown` means no confirmation; refusals before contacting the lock use the access error codes; `retryAfter` is the earliest next attempt.
 - `GuestAccessPoint.state`, `GuestStay.access.state` and `steps` are computed by the API; the portal never infers door availability from dates.
+- `GuestConcierge.hiddenReason` may carry a value this build does not know (an API released ahead of the portal): the guide then says neutrally that the sections are not shown. Other enums are not tolerated yet, so a new value there needs the portal released first.
 - Host texts (`instructions`, `troubleshooting`, guide sections, service texts) are plain text; the portal renders them as text with line breaks, never as HTML.
 - `coverImageUrl`, when set, is same-origin (the CSP allows images from this origin only).

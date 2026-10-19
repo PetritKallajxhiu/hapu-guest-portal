@@ -567,6 +567,7 @@ export const FR: Translations<typeof EN> = {
       'Votre accès aux portes est terminé, ces informations ne sont donc plus affichées\u202f: {sections}.',
     hiddenUnavailable:
       'Ces informations n’ont pas pu être chargées pour le moment\u202f: {sections}. Réessayez dans un instant.',
+    hiddenOther: 'Ces informations ne sont pas affichées pour le moment\u202f: {sections}.',
     verifyAction: 'Confirmer le code',
     recommendations: {
       heading: 'Recommandations',

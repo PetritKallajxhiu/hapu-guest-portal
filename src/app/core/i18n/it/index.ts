@@ -557,6 +557,7 @@ export const IT: Translations<typeof EN> = {
       'Il tuo accesso alle porte è terminato, quindi queste informazioni non sono più visibili: {sections}.',
     hiddenUnavailable:
       'Al momento non è stato possibile caricare queste informazioni: {sections}. Riprova tra poco.',
+    hiddenOther: 'Al momento queste informazioni non vengono mostrate: {sections}.',
     verifyAction: 'Conferma il codice',
     recommendations: {
       heading: 'Consigli',

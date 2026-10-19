@@ -560,6 +560,7 @@ export const SQ: Translations<typeof EN> = {
       'Këtu do të shfaqen më shumë informacione sapo të konfirmoni kodin nga email-i te faqja Hyrja: {sections}.',
     hiddenEnded: 'Hyrja juaj në dyer ka përfunduar, ndaj këto nuk shfaqen më: {sections}.',
     hiddenUnavailable: 'Këto nuk u ngarkuan dot tani: {sections}. Provoni përsëri pas pak.',
+    hiddenOther: 'Këto nuk shfaqen për momentin: {sections}.',
     verifyAction: 'Konfirmo kodin',
     recommendations: {
       heading: 'Rekomandime',
