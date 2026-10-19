@@ -81,7 +81,7 @@ repository is not next to this one, as on CI.
 
 ## Local development with the API
 
-1. Start the platform (from `hapu-host-platform`): MongoDB, then the API on port 3000
+1. Start the platform (from `hapu-host-platform`): MongoDB, then the API on port 3100
    (`pnpm dev` there, or `docker compose --profile app up -d` for everything in Docker).
    The API's `GUEST_PORTAL_URL` defaults to `http://localhost:4310`, so guest links
    it creates point at this dev server.

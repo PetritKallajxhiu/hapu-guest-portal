@@ -53,7 +53,7 @@ skipped, so `pnpm e2e` is safe anywhere.
 
 First run: `pnpm exec playwright install chromium` (or use `E2E_CHANNEL=chrome`).
 
-Typical local run, with the platform's API on port 3000 and `pnpm dev` here:
+Typical local run, with the platform's API on port 3100 and `pnpm dev` here:
 
 ```bash
 # Create the reservation's guest link in the host dashboard, then:
