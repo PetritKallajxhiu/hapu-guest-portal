@@ -1,0 +1,169 @@
+<a class="ui-link inline-flex min-h-11 items-center gap-1.5 text-sm" routerLink="/stay/check-in">
+  <ng-icon name="lucideArrowLeft" class="rtl:-scale-x-100" aria-hidden="true" />
+  {{ 'checkIn.form.back' | t }}
+</a>
+
+@if (person(); as p) {
+  <h1 class="mt-2 font-serif text-3xl leading-tight text-ink text-balance">
+    {{ 'checkIn.form.title' | t: { name: name() } }}
+  </h1>
+
+  @if (!editable()) {
+    <app-callout class="mt-4" tone="info">{{ 'checkIn.form.readOnly' | t }}</app-callout>
+  } @else {
+    <p class="mt-2 text-ink-muted text-pretty">{{ 'checkIn.form.intro' | t }}</p>
+    <p class="mt-1 text-sm text-ink-subtle">{{ 'checkIn.form.requiredNote' | t }}</p>
+  }
+
+  @if (form(); as f) {
+    <form #formEl class="mt-6" [formGroup]="f" (ngSubmit)="save(formEl)">
+      @if (invalidCount() > 0) {
+        <app-callout class="mb-5" tone="danger" role="alert">
+          {{ invalidCount() | tPlural: 'checkIn.form.fix' }}
+        </app-callout>
+      }
+
+      <fieldset class="m-0 grid gap-5 border-0 p-0" [disabled]="!editable()">
+        <legend class="sr-only">{{ 'checkIn.form.title' | t: { name: name() } }}</legend>
+        @for (field of p.fields; track field.key) {
+          <app-field [label]="label(field)" [hint]="hint(field)">
+            @switch (field.input) {
+              @case ('country') {
+                <select
+                  appSelect
+                  [formControlName]="field.key"
+                  [attr.name]="field.key"
+                  [attr.autocomplete]="autocomplete(field)"
+                >
+                  <option value="">{{ 'checkIn.options.choose' | t }}</option>
+                  @for (country of countriesFor(field); track country.code) {
+                    <option [value]="country.code">{{ country.name }}</option>
+                  }
+                </select>
+              }
+              @case ('select') {
+                <select
+                  appSelect
+                  [formControlName]="field.key"
+                  [attr.name]="field.key"
+                  [attr.autocomplete]="autocomplete(field)"
+                >
+                  <option value="">{{ 'checkIn.options.choose' | t }}</option>
+                  @for (option of field.options ?? []; track option) {
+                    <option [value]="option">{{ optionLabel(field, option) }}</option>
+                  }
+                </select>
+              }
+              @case ('date') {
+                <input
+                  appInput
+                  type="date"
+                  [formControlName]="field.key"
+                  [attr.name]="field.key"
+                  [attr.autocomplete]="autocomplete(field)"
+                  [attr.max]="
+                    field.key === 'dateOfBirth' ||
+                    field.key === 'documentIssueDate' ||
+                    field.key === 'visaIssueDate'
+                      ? today
+                      : null
+                  "
+                />
+              }
+              @case ('email') {
+                <input
+                  appInput
+                  type="email"
+                  inputmode="email"
+                  spellcheck="false"
+                  autocapitalize="none"
+                  [formControlName]="field.key"
+                  [attr.name]="field.key"
+                  [attr.autocomplete]="autocomplete(field)"
+                  [attr.maxlength]="field.maxLength ?? null"
+                />
+              }
+              @case ('tel') {
+                <input
+                  appInput
+                  type="tel"
+                  inputmode="tel"
+                  [formControlName]="field.key"
+                  [attr.name]="field.key"
+                  [attr.autocomplete]="autocomplete(field)"
+                  [attr.maxlength]="field.maxLength ?? null"
+                />
+              }
+              @default {
+                <input
+                  appInput
+                  type="text"
+                  spellcheck="false"
+                  [formControlName]="field.key"
+                  [attr.name]="field.key"
+                  [attr.autocomplete]="autocomplete(field)"
+                  [attr.autocapitalize]="autocapitalize(field.key)"
+                  [attr.maxlength]="field.maxLength ?? null"
+                />
+              }
+            }
+          </app-field>
+        }
+      </fieldset>
+
+      @if (p.documentPolicy !== 'not_collected') {
+        @if (photosNeeded()) {
+          <app-callout class="mt-8" tone="warning" role="status">
+            {{ 'checkIn.documents.required' | t }}
+          </app-callout>
+        }
+        <app-document-photos
+          class="mt-8"
+          [guest]="p"
+          [sides]="sides()"
+          [editable]="editable()"
+          [needsType]="hasTypeField()"
+        />
+      }
+
+      @if (saveErrorText(); as message) {
+        <app-callout class="mt-6" tone="danger" role="alert">{{ message }}</app-callout>
+      }
+
+      @if (editable()) {
+        <div class="mt-8">
+          <p class="mb-2 min-h-5 text-sm text-ink-muted" aria-live="polite">
+            @if (dirty()) {
+              {{ 'checkIn.form.notSaved' | t }}
+            } @else {
+              {{ status() }}
+            }
+          </p>
+          <button type="submit" appButton variant="primary" class="w-full" [loading]="saving()">
+            {{ 'checkIn.form.save' | t }}
+          </button>
+        </div>
+      }
+    </form>
+  }
+} @else if (checkIn()) {
+  <h1 class="mt-2 font-serif text-3xl text-ink">{{ 'checkIn.title' | t }}</h1>
+  <app-callout class="mt-4" tone="info">{{ 'checkIn.form.notFound' | t }}</app-callout>
+} @else if (store.checkIn.error(); as error) {
+  <h1 class="mt-2 font-serif text-3xl text-ink">{{ 'checkIn.title' | t }}</h1>
+  <app-load-error
+    class="mt-4"
+    [heading]="'checkIn.loadError' | t"
+    [error]="error"
+    [loading]="store.checkIn.loading()"
+    (retry)="store.checkIn.load()"
+  />
+} @else {
+  <h1 class="mt-2 font-serif text-3xl text-ink">{{ 'checkIn.title' | t }}</h1>
+  <div aria-busy="true">
+    <p class="sr-only" role="status">{{ 'common.loading' | t }}</p>
+    <app-skeleton class="mt-6 h-11 w-full" />
+    <app-skeleton class="mt-4 h-11 w-full" />
+    <app-skeleton class="mt-4 h-11 w-full" />
+  </div>
+}

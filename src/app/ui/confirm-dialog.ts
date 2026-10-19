@@ -1,5 +1,6 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject } from '@angular/core';
+import { I18n } from '../core/i18n/i18n';
 import { Button } from './button';
 import { DIALOG_DESCRIPTION_ID, DialogLayout } from './dialog-layout';
 import { uniqueId } from './id';
@@ -8,7 +9,7 @@ export interface ConfirmOptions {
   heading: string;
   /** Explains the consequence; announced as the dialog's description. */
   message: string;
-  /** Name the action: "Remove demo data", not "OK". */
+  /** Name the action: "Remove guest", not "OK". */
   confirmLabel: string;
   cancelLabel?: string;
   /** `danger` for destructive actions. */
@@ -27,7 +28,7 @@ export interface ConfirmOptions {
       <p [id]="descriptionId">{{ options.message }}</p>
       <div dialogFooter>
         <button type="button" appButton (click)="ref.close(false)">
-          {{ options.cancelLabel ?? 'Cancel' }}
+          {{ options.cancelLabel ?? cancelText }}
         </button>
         <button
           type="button"
@@ -44,6 +45,7 @@ export interface ConfirmOptions {
 export class ConfirmDialog {
   protected readonly ref = inject<DialogRef<boolean>>(DialogRef);
   protected readonly options = inject<ConfirmOptions>(DIALOG_DATA);
+  protected readonly cancelText = inject(I18n).t('common.actions.cancel');
   protected readonly descriptionId =
     inject(DIALOG_DESCRIPTION_ID, { optional: true }) ?? uniqueId('dialog-description');
 }

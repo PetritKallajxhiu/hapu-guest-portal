@@ -1,0 +1,71 @@
+<section aria-labelledby="verification-heading">
+  <h2 id="verification-heading" class="flex items-center gap-2 text-xl font-semibold text-ink">
+    <ng-icon name="lucideShieldCheck" class="text-warning-700" aria-hidden="true" />
+    {{ 'access.verification.title' | t }}
+  </h2>
+  <p class="mt-1 text-ink-muted">{{ 'access.verification.text' | t }}</p>
+
+  @if (!destination()) {
+    <p class="mt-4 text-ink">{{ 'access.verification.noDestination' | t }}</p>
+  } @else if (!sentTo()) {
+    <p class="mt-3 text-ink">
+      {{ 'access.verification.willSend' | t: { destination: destination() ?? '' } }}
+    </p>
+    <button
+      type="button"
+      appButton
+      variant="primary"
+      class="mt-4 w-full"
+      [loading]="sending()"
+      (click)="send()"
+    >
+      <ng-icon name="lucideMail" aria-hidden="true" />
+      {{ 'access.verification.send' | t }}
+    </button>
+  } @else {
+    <p class="mt-3 text-ink" role="status">
+      {{ 'access.verification.sentTo' | t: { destination: destination() ?? '' } }}
+    </p>
+    <form class="mt-4" [formGroup]="form" (ngSubmit)="confirm()">
+      <app-field
+        [label]="'access.verification.code' | t"
+        [hint]="'access.verification.codeHint' | t"
+        [messages]="codeMessages"
+      >
+        <input
+          appInput
+          data-mono
+          class="verification-code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          [attr.maxlength]="8"
+          formControlName="code"
+        />
+      </app-field>
+      <button
+        type="submit"
+        appButton
+        variant="primary"
+        class="mt-4 w-full"
+        [loading]="confirming()"
+      >
+        {{ 'access.verification.confirm' | t }}
+      </button>
+    </form>
+    <div class="mt-4">
+      @if (secondsLeft() > 0) {
+        <p class="text-sm text-ink-muted">{{ countdown() }}</p>
+      } @else {
+        <button type="button" appButton variant="link" [loading]="sending()" (click)="send()">
+          {{ 'access.verification.resend' | t }}
+        </button>
+      }
+      <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+    </div>
+  }
+
+  @if (errorText(); as message) {
+    <app-callout class="mt-4" tone="danger" role="alert">{{ message }}</app-callout>
+  }
+</section>

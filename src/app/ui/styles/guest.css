@@ -3,12 +3,72 @@
  * a hurry, so text is larger and every touch target is at least 44px.
  */
 @layer base {
-  html {
-    -webkit-text-size-adjust: 100%;
-  }
   body {
     background: var(--color-paper);
     font-size: 1rem;
+  }
+}
+
+@layer components {
+  /* 44px targets (spec), above the 24px WCAG 2.2 minimum. */
+  .ui-btn {
+    --btn-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .ui-btn[data-size='sm'] {
+    --btn-height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Wrap long translated labels instead of overflowing narrow phones. */
+  .ui-btn:not([data-icon-only]) {
+    height: auto;
+    min-height: var(--btn-height);
+    padding-block: 0.5rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .ui-btn[data-variant='link'] {
+    min-height: 2.75rem;
+  }
+
+  /* 16px text in fields: smaller text makes iOS zoom the page on focus. */
+  .ui-input,
+  .ui-select {
+    height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .ui-input[data-mono] {
+    font-size: 1rem;
+  }
+
+  .ui-checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* The chevron sits on the end side, whatever the writing direction. */
+  [dir='rtl'] .ui-select {
+    padding-right: 0.75rem;
+    padding-left: 2.25rem;
+    background-position: left 0.625rem center;
+  }
+
+  /* Native date and time pickers keep their full height on iOS. */
+  .ui-input[type='date'],
+  .ui-input[type='time'] {
+    min-height: 2.75rem;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .verification-code {
+    letter-spacing: 0.3em;
+    font-size: 1.25rem;
   }
 }
 

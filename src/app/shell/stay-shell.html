@@ -1,0 +1,82 @@
+@if (problem(); as reason) {
+  <app-plain-layout>
+    <app-session-problem [problem]="reason" />
+  </app-plain-layout>
+} @else {
+  <app-skip-link />
+  <header class="border-b border-line bg-paper">
+    <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2">
+      <p class="min-w-0 flex-1 truncate font-medium text-ink">
+        @if (propertyName(); as name) {
+          {{ name }}
+        } @else {
+          <span translate="no">Hapu</span>
+        }
+      </p>
+      <app-language-switcher />
+    </div>
+  </header>
+
+  <nav class="stay-nav" [attr.aria-label]="'common.nav.label' | t">
+    <ul class="mx-auto flex max-w-3xl">
+      @for (item of nav; track item.path) {
+        <li class="flex-1">
+          <a
+            class="stay-nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+            ariaCurrentWhenActive="page"
+          >
+            <span class="relative" aria-hidden="true">
+              <ng-icon [name]="item.icon" size="1.375rem" />
+              @if (item.path === '/stay/check-in' && checkInNeeded()) {
+                <span class="stay-nav-dot"></span>
+              }
+            </span>
+            <span class="stay-nav-text">
+              {{ item.label | t }}
+              @if (item.path === '/stay/check-in' && checkInNeeded()) {
+                <span class="sr-only">({{ 'common.nav.actionNeeded' | t }})</span>
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="mx-auto max-w-3xl px-4" aria-live="polite">
+    @if (!online()) {
+      <p
+        class="mt-3 flex items-center gap-2 rounded-card bg-surface-sunken px-3 py-2 text-sm text-ink"
+      >
+        <ng-icon name="lucideWifiOff" aria-hidden="true" />
+        {{ 'common.offline' | t }}
+      </p>
+    }
+  </div>
+
+  <main
+    #main
+    id="main"
+    tabindex="-1"
+    class="stay-main mx-auto max-w-3xl px-4 pt-5 outline-none"
+    [attr.aria-busy]="stay.pending() ? 'true' : null"
+  >
+    @if (stay.value(); as current) {
+      @if (current.simulatedAccess) {
+        <app-simulated-banner class="mb-5" />
+      }
+      <router-outlet />
+    } @else if (stay.error(); as error) {
+      <h1 class="mb-4 font-serif text-3xl text-ink">{{ 'home.loadError' | t }}</h1>
+      <app-load-error [error]="error" [loading]="stay.loading()" (retry)="retry()" />
+    } @else {
+      <p class="sr-only" role="status">{{ 'common.loading' | t }}</p>
+      <app-skeleton class="h-9 w-2/3" />
+      <app-skeleton class="mt-6 h-40 w-full" />
+      <app-skeleton class="mt-4 h-24 w-full" />
+    }
+  </main>
+}

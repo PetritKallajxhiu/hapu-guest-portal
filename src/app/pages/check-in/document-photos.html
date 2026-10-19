@@ -1,0 +1,126 @@
+<section aria-labelledby="documents-heading">
+  <h2 id="documents-heading" class="text-lg font-semibold text-ink">
+    {{ 'checkIn.documents.heading' | t }}
+  </h2>
+  <p class="mt-1 text-ink-muted">
+    {{
+      (guest().documentPolicy === 'required'
+        ? 'checkIn.documents.required'
+        : 'checkIn.documents.optional'
+      ) | t
+    }}
+  </p>
+  <p class="mt-2 flex items-start gap-2 text-sm text-ink-muted">
+    <ng-icon name="lucideIdCard" class="mt-0.5 shrink-0" aria-hidden="true" />
+    {{ 'checkIn.documents.tip' | t }}
+  </p>
+  <p class="mt-1 flex items-start gap-2 text-sm text-ink-muted">
+    <ng-icon name="lucideShieldCheck" class="mt-0.5 shrink-0" aria-hidden="true" />
+    {{ 'checkIn.documents.privacy' | t }}
+  </p>
+
+  @if (needsType() && !shown().length) {
+    <p class="mt-4 rounded-control bg-surface-sunken px-4 py-3 text-sm text-ink">
+      {{ 'checkIn.documents.chooseTypeFirst' | t }}
+    </p>
+  }
+
+  <ul class="mt-4 space-y-3">
+    @for (side of shown(); track side) {
+      @let state = slot(side);
+      @let current = uploaded(side);
+      <li class="ui-card p-4">
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="font-medium text-ink">{{ sideKey(side) | t }}</h3>
+          @if (current) {
+            <span class="inline-flex items-center gap-1 text-sm text-success-700">
+              <ng-icon name="lucideCircleCheck" aria-hidden="true" />
+              {{ 'checkIn.documents.uploaded' | t }} · {{ uploadedAt(current) }}
+            </span>
+          } @else {
+            <span class="text-sm text-ink-subtle">{{ 'checkIn.documents.notUploaded' | t }}</span>
+          }
+        </div>
+
+        @if (state.preview) {
+          <img
+            [src]="state.preview"
+            [alt]="'checkIn.documents.preview' | t: { side: (sideKey(side) | t) }"
+            class="mt-3 max-h-48 w-full rounded-control bg-surface-sunken object-contain"
+          />
+        }
+
+        @if (state.status === 'uploading') {
+          <div class="mt-3" aria-hidden="true">
+            <p class="text-sm text-ink-muted">
+              {{ 'checkIn.documents.uploading' | t: { percent: state.percent } }}
+            </p>
+            <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-sunken">
+              <div class="h-full rounded-full bg-brand-600" [style.width.%]="state.percent"></div>
+            </div>
+          </div>
+        }
+
+        @if (state.status === 'failed' && state.error) {
+          <div class="mt-3 rounded-control bg-danger-50 px-3 py-2 text-sm" role="alert">
+            <p class="font-medium text-danger-700">{{ 'checkIn.documents.failed' | t }}</p>
+            <p class="text-ink">{{ state.error }}</p>
+            @if (state.blob) {
+              <button type="button" appButton class="mt-2" (click)="retry(side)">
+                <ng-icon name="lucideRefreshCw" aria-hidden="true" />
+                {{ 'common.actions.retry' | t }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (editable()) {
+          @if (!current && atLimit()) {
+            <p class="mt-3 text-sm text-ink-muted">{{ limitText }}</p>
+          } @else {
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                appButton
+                [variant]="current ? 'secondary' : 'primary'"
+                [loading]="state.status === 'preparing' || state.status === 'uploading'"
+                (click)="camera.click()"
+              >
+                <ng-icon name="lucideCamera" aria-hidden="true" />
+                {{ (current ? 'checkIn.documents.retake' : 'checkIn.documents.take') | t }}
+                <span class="sr-only">: {{ sideKey(side) | t }}</span>
+              </button>
+              <button
+                type="button"
+                appButton
+                [loading]="state.status === 'preparing' || state.status === 'uploading'"
+                (click)="picker.click()"
+              >
+                <ng-icon name="lucideImage" aria-hidden="true" />
+                {{ 'checkIn.documents.choose' | t }}
+                <span class="sr-only">: {{ sideKey(side) | t }}</span>
+              </button>
+              @if (current) {
+                <button type="button" appButton variant="ghost" (click)="remove(current)">
+                  <ng-icon name="lucideTrash2" aria-hidden="true" />
+                  {{ 'checkIn.documents.remove' | t }}
+                  <span class="sr-only">: {{ sideKey(side) | t }}</span>
+                </button>
+              }
+            </div>
+            <input
+              #camera
+              type="file"
+              hidden
+              [accept]="accept"
+              capture="environment"
+              (change)="picked(side, $event)"
+            />
+            <input #picker type="file" hidden [accept]="accept" (change)="picked(side, $event)" />
+          }
+        }
+      </li>
+    }
+  </ul>
+  <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+</section>

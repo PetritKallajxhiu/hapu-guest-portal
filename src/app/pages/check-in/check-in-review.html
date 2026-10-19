@@ -1,0 +1,202 @@
+<a class="ui-link inline-flex min-h-11 items-center gap-1.5 text-sm" routerLink="/stay/check-in">
+  <ng-icon name="lucideArrowLeft" class="rtl:-scale-x-100" aria-hidden="true" />
+  {{ 'checkIn.form.back' | t }}
+</a>
+<h1 class="mt-2 font-serif text-3xl leading-tight text-ink">{{ 'checkIn.review.title' | t }}</h1>
+
+@if (checkIn(); as c) {
+  <app-check-in-status class="mt-4" [checkIn]="c" />
+  @if (c.editable) {
+    <p class="mt-2 text-ink-muted">{{ 'checkIn.review.intro' | t }}</p>
+  }
+
+  <div id="review-problems" tabindex="-1" class="outline-none">
+    @if (guestsToFix().length) {
+      <app-callout
+        class="mt-4"
+        tone="danger"
+        role="alert"
+        [heading]="'checkIn.review.fixGuests' | t"
+      >
+        <ul class="mt-1 space-y-1">
+          @for (guest of guestsToFix(); track guest.id) {
+            <li>
+              <a [routerLink]="['/stay/check-in/guests', guest.id]">{{
+                'checkIn.review.complete' | t: { name: guest.label }
+              }}</a>
+            </li>
+          }
+        </ul>
+      </app-callout>
+    }
+  </div>
+
+  <section class="mt-6 space-y-3" aria-labelledby="review-guests-heading">
+    <h2 id="review-guests-heading" class="text-lg font-semibold text-ink">
+      {{ 'checkIn.guests.heading' | t }}
+    </h2>
+    @for (summary of summaries(); track summary.guest.id) {
+      <article class="ui-card p-4" [attr.aria-labelledby]="'review-guest-' + summary.guest.id">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h3 [id]="'review-guest-' + summary.guest.id" class="font-medium text-ink">
+              {{ summary.label }}
+            </h3>
+            <p class="text-sm text-ink-muted">{{ summary.role }}</p>
+          </div>
+          @if (c.editable) {
+            <a appButton variant="ghost" [routerLink]="['/stay/check-in/guests', summary.guest.id]">
+              <ng-icon name="lucidePencil" aria-hidden="true" />
+              {{ 'checkIn.review.edit' | t }}
+              <span class="sr-only">{{ summary.label }}</span>
+            </a>
+          }
+        </div>
+        @if (!summary.guest.complete) {
+          <p class="mt-2 flex items-center gap-1.5 text-sm text-warning-700">
+            <ng-icon name="lucideTriangleAlert" aria-hidden="true" />
+            {{ 'checkIn.review.incomplete' | t }}
+          </p>
+        }
+        <dl class="mt-3 grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
+          @for (row of summary.rows; track row.label) {
+            <div class="min-w-0">
+              <dt class="text-ink-subtle">{{ row.label }}</dt>
+              <dd class="break-words text-ink" [class.text-ink-subtle]="!row.value">
+                {{ row.value ?? ('checkIn.review.notProvided' | t) }}
+              </dd>
+            </div>
+          }
+        </dl>
+        @if (summary.guest.documentPolicy !== 'not_collected') {
+          <p class="mt-3 text-sm text-ink-muted">
+            {{ summary.guest.documents.length | tPlural: 'checkIn.review.photos' }}
+          </p>
+        }
+      </article>
+    }
+  </section>
+
+  <section class="ui-card mt-6 p-4" aria-labelledby="privacy-heading">
+    <h2 id="privacy-heading" class="text-lg font-semibold text-ink">
+      {{ 'checkIn.review.privacy.heading' | t }}
+    </h2>
+    <dl class="mt-3 space-y-3 text-sm">
+      <div>
+        <dt class="font-medium text-ink">{{ 'checkIn.review.privacy.who' | t }}</dt>
+        <dd class="text-ink-muted">{{ c.controllerName }}</dd>
+      </div>
+      <div>
+        <dt class="font-medium text-ink">{{ 'checkIn.review.privacy.why' | t }}</dt>
+        <dd class="whitespace-pre-line text-ink-muted" [attr.lang]="textLanguage()">
+          {{ c.purposeNotice }}
+        </dd>
+      </div>
+      <div>
+        <dt class="font-medium text-ink">{{ 'checkIn.review.privacy.howLong' | t }}</dt>
+        <dd class="whitespace-pre-line text-ink-muted" [attr.lang]="textLanguage()">
+          {{ c.retentionNotice }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  @if (c.editable) {
+    <form #formEl class="mt-6" [formGroup]="form" (ngSubmit)="submit(formEl)">
+      @if (c.consents.length) {
+        <fieldset class="m-0 border-0 p-0" formGroupName="consents">
+          <legend class="mb-3 p-0 text-lg font-semibold text-ink">
+            {{ 'checkIn.review.consents.heading' | t }}
+          </legend>
+          <div class="space-y-3">
+            @for (consent of c.consents; track consent.key) {
+              @let control = consentControl(consent.key);
+              @if (control) {
+                @let invalid = control.invalid && control.touched;
+                <div class="ui-radio-card flex-col">
+                  <div class="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      class="ui-checkbox mt-0.5"
+                      [id]="'consent-' + consent.key"
+                      [formControlName]="consent.key"
+                      [attr.aria-required]="consent.required ? 'true' : null"
+                      [attr.aria-invalid]="invalid ? 'true' : null"
+                      [attr.aria-describedby]="invalid ? 'consent-' + consent.key + '-error' : null"
+                    />
+                    <label
+                      [for]="'consent-' + consent.key"
+                      class="flex-1 whitespace-pre-line text-ink"
+                      [attr.lang]="textLanguage()"
+                    >
+                      {{ consent.text }}
+                      @if (consent.required) {
+                        <span class="text-danger-700" aria-hidden="true">*</span>
+                      }
+                    </label>
+                  </div>
+                  @if (consentUrl(consent); as href) {
+                    <a
+                      class="ui-link ms-8 inline-flex min-h-11 items-center gap-1 text-sm"
+                      [href]="href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {{ 'checkIn.review.consents.readMore' | t }}
+                      <ng-icon name="lucideExternalLink" aria-hidden="true" />
+                      <span class="sr-only">{{ 'common.newTab' | t }}</span>
+                    </a>
+                  }
+                  @if (invalid) {
+                    <app-field-errors
+                      class="ms-8"
+                      [id]="'consent-' + consent.key + '-error'"
+                      [errors]="control.errors"
+                      [messages]="consentMessages"
+                    />
+                  }
+                </div>
+              }
+            }
+          </div>
+        </fieldset>
+      }
+
+      <app-field
+        class="mt-6"
+        [label]="'checkIn.review.arrival.label' | t"
+        [hint]="'checkIn.review.arrival.hint' | t"
+      >
+        <input appInput type="time" formControlName="arrivalTime" autocomplete="off" />
+      </app-field>
+
+      @if (submitErrorText(); as message) {
+        <app-callout class="mt-6" tone="danger" role="alert">{{ message }}</app-callout>
+      }
+
+      <button
+        type="submit"
+        appButton
+        variant="primary"
+        class="mt-8 w-full"
+        [loading]="submitting()"
+      >
+        {{ 'checkIn.review.submit' | t }}
+      </button>
+    </form>
+  }
+} @else if (store.checkIn.error(); as error) {
+  <app-load-error
+    class="mt-4"
+    [heading]="'checkIn.loadError' | t"
+    [error]="error"
+    [loading]="store.checkIn.loading()"
+    (retry)="store.checkIn.load()"
+  />
+} @else {
+  <div aria-busy="true">
+    <p class="sr-only" role="status">{{ 'common.loading' | t }}</p>
+    <app-skeleton class="mt-6 h-32 w-full" />
+    <app-skeleton class="mt-4 h-24 w-full" />
+  </div>
+}

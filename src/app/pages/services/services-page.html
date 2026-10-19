@@ -1,0 +1,143 @@
+<h1 class="font-serif text-3xl leading-tight text-ink">{{ 'services.title' | t }}</h1>
+<p class="mt-2 text-ink-muted">{{ 'services.intro' | t }}</p>
+<p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+@if (services.value(); as list) {
+  @if (services.stale()) {
+    <app-stale-notice class="mt-4" [loading]="services.loading()" (retry)="load()" />
+  }
+  @if (!list.length) {
+    <app-status-view
+      icon="lucideConciergeBell"
+      [heading]="'services.empty.title' | t"
+      [text]="'services.empty.text' | t"
+      [level]="2"
+    />
+  }
+  <ul class="mt-5 space-y-4">
+    @for (service of list; track service.id) {
+      <li class="ui-card p-5">
+        <article [attr.aria-labelledby]="'service-' + service.id + '-heading'">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2
+              [id]="'service-' + service.id + '-heading'"
+              class="text-lg font-semibold text-ink"
+              [attr.lang]="contentLanguage()"
+            >
+              {{ service.name }}
+            </h2>
+            <p class="font-medium text-ink">{{ price(service) }}</p>
+          </div>
+          @if (service.description.trim()) {
+            <p class="mt-1 whitespace-pre-line text-ink-muted" [attr.lang]="contentLanguage()">
+              {{ service.description }}
+            </p>
+          }
+          @if (service.paymentNote.trim()) {
+            <p class="mt-2 text-sm text-ink-subtle" [attr.lang]="contentLanguage()">
+              {{ service.paymentNote }}
+            </p>
+          }
+
+          @if (service.requests.length) {
+            <h3 class="mt-4 text-sm font-semibold text-ink">
+              {{ 'services.requests.heading' | t }}
+            </h3>
+            <ul class="mt-2 space-y-2">
+              @for (request of service.requests; track request.id) {
+                <li class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <app-badge [tone]="statusTones[request.status]" dot>{{
+                    statusKey(request.status) | t
+                  }}</app-badge>
+                  <span class="text-ink-muted">{{
+                    'services.requests.quantity' | t: { count: request.quantity }
+                  }}</span>
+                  @if (requestDate(request); as date) {
+                    <span class="text-ink-muted">{{ 'services.requests.date' | t: { date } }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          @if (openFor() === service.id) {
+            <form
+              #formEl
+              [id]="'service-' + service.id + '-form'"
+              class="mt-4 grid gap-4 border-t border-line pt-4"
+              [formGroup]="form"
+              (ngSubmit)="submit(service, formEl)"
+            >
+              <app-field [label]="'services.request.quantity' | t">
+                <input
+                  appInput
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  [attr.max]="maxQuantity"
+                  formControlName="quantity"
+                />
+              </app-field>
+              @if (service.requiresDate) {
+                <app-field [label]="'services.request.date' | t">
+                  <input
+                    appInput
+                    type="date"
+                    formControlName="date"
+                    [attr.min]="stay()?.arrival ?? null"
+                    [attr.max]="stay()?.departure ?? null"
+                  />
+                </app-field>
+              }
+              <app-field [label]="'services.request.note' | t" [hint]="noteHint()">
+                <textarea
+                  appInput
+                  rows="3"
+                  formControlName="note"
+                  [attr.maxlength]="noteMax"
+                ></textarea>
+              </app-field>
+              @if (sendErrorText(); as message) {
+                <app-callout tone="danger" role="alert">{{ message }}</app-callout>
+              }
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  appButton
+                  variant="primary"
+                  class="flex-1"
+                  [loading]="sending()"
+                >
+                  {{ 'services.request.submit' | t }}
+                </button>
+                <button type="button" appButton (click)="cancel(service)">
+                  {{ 'common.actions.cancel' | t }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <button type="button" appButton class="mt-4 w-full" (click)="start(service)">
+              <ng-icon name="lucideConciergeBell" aria-hidden="true" />
+              {{ 'services.request.open' | t }}
+              <span class="sr-only">{{ service.name }}</span>
+            </button>
+          }
+        </article>
+      </li>
+    }
+  </ul>
+} @else if (services.error(); as error) {
+  <app-load-error
+    class="mt-4"
+    [heading]="'services.loadError' | t"
+    [error]="error"
+    [loading]="services.loading()"
+    (retry)="load()"
+  />
+} @else {
+  <div aria-busy="true">
+    <p class="sr-only" role="status">{{ 'common.loading' | t }}</p>
+    <app-skeleton class="mt-5 h-40 w-full" />
+    <app-skeleton class="mt-4 h-40 w-full" />
+  </div>
+}

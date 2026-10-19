@@ -1,2 +1,44 @@
 /** English strings: guide. Keys are shared with every other language. */
-export const guide = {} as const;
+export const guide = {
+  title: 'Guide',
+  loadError: 'We could not load the guide',
+  welcome: 'Welcome',
+  wifi: {
+    heading: 'Wi-Fi',
+    network: 'Network',
+    password: 'Password',
+    noPassword: 'No password needed.',
+  },
+  sections: {
+    arrival: 'Arrival',
+    wifi: 'Wi-Fi',
+    house_rules: 'House rules',
+    checkout: 'Check-out',
+    recommendations: 'Recommendations',
+    transport: 'Getting around',
+    emergency: 'Emergency',
+    appliances: 'Appliances',
+    parking: 'Parking',
+    waste: 'Rubbish and recycling',
+  },
+  hidden: 'More appears here once your host approves your check-in: {sections}.',
+  recommendations: {
+    heading: 'Recommendations',
+    categories: {
+      food: 'Food',
+      drinks: 'Drinks',
+      sight: 'Sights',
+      beach: 'Beaches',
+      shopping: 'Shopping',
+      health: 'Health',
+      transport: 'Transport',
+      other: 'Other',
+    },
+    website: 'Website',
+    map: 'Open in maps',
+  },
+  empty: {
+    title: 'No guide yet',
+    text: 'Your host has not added a guide for this property yet. Contact your host with any questions.',
+  },
+} as const;

@@ -9,6 +9,7 @@ import {
   input,
 } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
+import { I18n } from '../core/i18n/i18n';
 import { IconButton } from './button';
 import { uniqueId } from './id';
 
@@ -30,11 +31,11 @@ export const DIALOG_DESCRIPTION_ID = new InjectionToken<string>('DIALOG_DESCRIPT
  * dialog opens.
  *
  * ```html
- * <app-dialog-layout heading="Add calendar connection" description="Paste the platform's export link.">
- *   <form ...>...</form>
+ * <app-dialog-layout [heading]="title" [description]="text">
+ *   ...
  *   <div dialogFooter>
- *     <button type="button" appButton (click)="ref.close()">Cancel</button>
- *     <button type="submit" form="connection-form" appButton variant="primary">Add connection</button>
+ *     <button type="button" appButton (click)="ref.close()">{{ 'common.actions.cancel' | t }}</button>
+ *     <button type="button" appButton variant="primary" (click)="ref.close(true)">…</button>
  *   </div>
  * </app-dialog-layout>
  * ```
@@ -44,7 +45,7 @@ export const DIALOG_DESCRIPTION_ID = new InjectionToken<string>('DIALOG_DESCRIPT
   imports: [IconButton, NgIcon],
   host: { class: 'relative block' },
   template: `
-    <header class="px-6 pt-5" [class.pr-14]="closable()">
+    <header class="px-6 pt-5" [class.pe-14]="closable()">
       <h2 [id]="titleId" class="text-base font-semibold text-ink text-balance">{{ heading() }}</h2>
       @if (description(); as text) {
         <p [id]="descriptionId" class="mt-1 text-sm text-ink-muted">{{ text }}</p>
@@ -59,10 +60,10 @@ export const DIALOG_DESCRIPTION_ID = new InjectionToken<string>('DIALOG_DESCRIPT
     @if (closable()) {
       <button
         type="button"
-        appIconButton="Close dialog"
+        [appIconButton]="closeText"
         variant="ghost"
         size="sm"
-        class="absolute top-4 right-4"
+        class="absolute end-3 top-3"
         (click)="dialogRef.close()"
       >
         <ng-icon name="lucideX" aria-hidden="true" />
@@ -72,6 +73,7 @@ export const DIALOG_DESCRIPTION_ID = new InjectionToken<string>('DIALOG_DESCRIPT
 })
 export class DialogLayout {
   protected readonly dialogRef = inject(DialogRef);
+  protected readonly closeText = inject(I18n).t('common.actions.closeDialog');
   protected readonly titleId =
     inject(DIALOG_TITLE_ID, { optional: true }) ?? uniqueId('dialog-title');
   protected readonly descriptionId =

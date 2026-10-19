@@ -1,0 +1,98 @@
+<h1 class="font-serif text-3xl leading-tight text-ink">{{ 'help.title' | t }}</h1>
+
+@if (stay(); as s) {
+  <section class="ui-card mt-5 p-5" aria-labelledby="help-host-heading">
+    <h2 id="help-host-heading" class="text-lg font-semibold text-ink">
+      {{ 'help.host.heading' | t }}
+    </h2>
+    <app-host-contact class="mt-2" [stay]="s" [contentLang]="contentLanguage()" />
+  </section>
+
+  @if (s.emergency.number.trim() || s.emergency.notes.trim()) {
+    <section
+      class="mt-4 rounded-card border border-danger-200 bg-danger-50 p-5"
+      aria-labelledby="help-emergency-heading"
+    >
+      <h2
+        id="help-emergency-heading"
+        class="flex items-center gap-2 text-lg font-semibold text-danger-800"
+      >
+        <ng-icon name="lucideSiren" aria-hidden="true" />
+        {{ 'help.emergency.heading' | t }}
+      </h2>
+      <p class="mt-1 text-ink">{{ 'help.emergency.text' | t }}</p>
+      @if (emergencyHref(); as href) {
+        <a appButton variant="danger" class="mt-3 w-full" [href]="href">
+          {{ 'help.emergency.call' | t: { number: s.emergency.number } }}
+        </a>
+      }
+      @if (s.emergency.notes.trim()) {
+        <p class="mt-3 whitespace-pre-line text-sm text-ink" [attr.lang]="contentLanguage()">
+          {{ s.emergency.notes }}
+        </p>
+      }
+    </section>
+  }
+
+  <section class="ui-card mt-4 p-5" aria-labelledby="help-door-heading">
+    <h2 id="help-door-heading" class="text-lg font-semibold text-ink">
+      {{ 'help.door.heading' | t }}
+    </h2>
+    <p class="mt-1 text-ink-muted">{{ 'help.door.text' | t }}</p>
+    <a appButton class="mt-3 w-full" routerLink="/stay/access">{{ 'help.door.action' | t }}</a>
+  </section>
+
+  <section class="ui-card mt-4 p-5" aria-labelledby="help-address-heading">
+    <h2 id="help-address-heading" class="text-lg font-semibold text-ink">
+      {{ 'help.property.heading' | t }}
+    </h2>
+    <address class="mt-1 not-italic text-ink">
+      <span class="block font-medium">{{ s.property.name }}</span>
+      @for (line of address(); track $index) {
+        <span class="block">{{ line }}</span>
+      }
+    </address>
+    @if (mapLink(); as href) {
+      <a
+        class="ui-link mt-2 inline-flex min-h-11 items-center gap-1.5"
+        [href]="href"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <ng-icon name="lucideMapPin" aria-hidden="true" />
+        {{ 'home.stayCard.map' | t }}
+        <span class="sr-only">{{ 'common.newTab' | t }}</span>
+      </a>
+    }
+    <div class="mt-4">
+      <app-copy-field [label]="'help.reference.label' | t" [value]="s.reference" mono />
+      <p class="mt-1.5 text-caption text-ink-subtle">{{ 'help.reference.text' | t }}</p>
+    </div>
+  </section>
+
+  @if (s.hasServices) {
+    <section class="ui-card mt-4 p-5" aria-labelledby="help-extras-heading">
+      <h2 id="help-extras-heading" class="text-lg font-semibold text-ink">
+        {{ 'home.extras.title' | t }}
+      </h2>
+      <p class="mt-1 text-ink-muted">{{ 'home.extras.text' | t }}</p>
+      <a appButton class="mt-3 w-full" routerLink="/stay/services">{{
+        'home.extras.action' | t
+      }}</a>
+    </section>
+  }
+
+  <section class="mt-8 border-t border-line pt-5" aria-labelledby="help-device-heading">
+    <h2 id="help-device-heading" class="text-lg font-semibold text-ink">
+      {{ 'help.signOut.heading' | t }}
+    </h2>
+    <p class="mt-1 text-sm text-ink-muted">{{ 'help.signOut.text' | t }}</p>
+    @if (signOutError(); as message) {
+      <app-callout class="mt-3" tone="danger" role="alert">{{ message }}</app-callout>
+    }
+    <button type="button" appButton class="mt-3" [loading]="signingOut()" (click)="signOut()">
+      <ng-icon name="lucideLogOut" aria-hidden="true" />
+      {{ 'help.signOut.action' | t }}
+    </button>
+  </section>
+}

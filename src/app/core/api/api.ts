@@ -12,7 +12,11 @@ export function guestUrl(path: string): string {
   return `${GUEST_API_BASE_PATH}${path}`;
 }
 
-/** Normalised error for every failed API call. Pages localise by `code`. */
+/**
+ * Normalised error for every failed API call. Pages show a translated text
+ * chosen by `code` (see error-text.ts); `message` is English developer detail
+ * and is never shown to guests.
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -25,8 +29,14 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 
-  fieldError(field: string): string | null {
-    return this.fieldErrors.find((e) => e.field === field)?.message ?? null;
+  /** No answer from the server: offline, timed out, or blocked on the way. */
+  get network(): boolean {
+    return this.status === 0;
+  }
+
+  /** The request may not have reached the server, or failed there: worth retrying. */
+  get transient(): boolean {
+    return this.network || this.status >= 500 || this.code === 'rate_limited';
   }
 }
 
@@ -53,7 +63,13 @@ export function toApiError(error: unknown): ApiError {
         problem,
       );
     }
-    return new ApiError(error.status, 'internal_error', error.message);
+    const code: ErrorCode =
+      error.status === 401
+        ? 'unauthenticated'
+        : error.status === 429
+          ? 'rate_limited'
+          : 'internal_error';
+    return new ApiError(error.status, code, error.message);
   }
   return new ApiError(0, 'internal_error', 'Unexpected error');
 }

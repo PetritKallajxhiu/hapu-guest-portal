@@ -1,0 +1,150 @@
+<h1 class="font-serif text-3xl leading-tight text-ink">{{ 'guide.title' | t }}</h1>
+
+@if (concierge.value(); as c) {
+  @if (concierge.stale()) {
+    <app-stale-notice class="mt-4" [loading]="concierge.loading()" (retry)="load()" />
+  }
+  @if (languageNote(); as note) {
+    <p class="mt-2 flex items-center gap-2 text-sm text-ink-subtle">
+      <ng-icon name="lucideLanguages" aria-hidden="true" />
+      {{ note }}
+    </p>
+  }
+
+  @if (empty()) {
+    <app-status-view
+      icon="lucideBookOpen"
+      [heading]="'guide.empty.title' | t"
+      [text]="'guide.empty.text' | t"
+      [level]="2"
+    />
+  }
+
+  @if (c.welcome.trim()) {
+    <section class="mt-5" aria-labelledby="guide-welcome-heading">
+      <h2 id="guide-welcome-heading" class="sr-only">{{ 'guide.welcome' | t }}</h2>
+      <p class="whitespace-pre-line text-lg text-ink" [attr.lang]="contentLanguage()">
+        {{ c.welcome }}
+      </p>
+    </section>
+  }
+
+  @if (c.wifi; as wifi) {
+    <section id="guide-wifi" class="ui-card mt-5 p-5" aria-labelledby="guide-wifi-heading">
+      <h2 id="guide-wifi-heading" class="flex items-center gap-2 text-lg font-semibold text-ink">
+        <ng-icon name="lucideWifi" aria-hidden="true" />
+        {{ 'guide.wifi.heading' | t }}
+      </h2>
+      <div class="mt-3 grid gap-4">
+        <app-copy-field [label]="'guide.wifi.network' | t" [value]="wifi.network" />
+        @if (wifi.password) {
+          <app-copy-field [label]="'guide.wifi.password' | t" [value]="wifi.password" mono />
+        } @else {
+          <p class="text-sm text-ink-muted">{{ 'guide.wifi.noPassword' | t }}</p>
+        }
+        @if (wifi.notes.trim()) {
+          <p class="whitespace-pre-line text-sm text-ink-muted" [attr.lang]="contentLanguage()">
+            {{ wifi.notes }}
+          </p>
+        }
+      </div>
+    </section>
+  }
+
+  @for (section of c.sections; track section.key) {
+    <section
+      [id]="'guide-' + section.key"
+      class="ui-card mt-4 p-5"
+      [attr.aria-labelledby]="'guide-' + section.key + '-heading'"
+    >
+      <h2
+        [id]="'guide-' + section.key + '-heading'"
+        class="text-lg font-semibold text-ink"
+        [attr.lang]="section.title.trim() ? contentLanguage() : null"
+      >
+        {{ section.title.trim() || (sectionKey(section.key) | t) }}
+      </h2>
+      <p class="mt-2 whitespace-pre-line text-ink" [attr.lang]="contentLanguage()">
+        {{ section.body }}
+      </p>
+    </section>
+  }
+
+  @if (hiddenText(); as text) {
+    <app-callout class="mt-4" tone="info">{{ text }}</app-callout>
+  }
+
+  @if (c.recommendations.length) {
+    <section
+      id="guide-recommendations"
+      class="mt-8"
+      aria-labelledby="guide-recommendations-heading"
+    >
+      <h2 id="guide-recommendations-heading" class="text-lg font-semibold text-ink">
+        {{ 'guide.recommendations.heading' | t }}
+      </h2>
+      <ul class="mt-3 space-y-3">
+        @for (place of c.recommendations; track place.id) {
+          <li class="ui-card p-4">
+            <app-badge tone="brand">{{ categoryKey(place.category) | t }}</app-badge>
+            <h3 class="mt-2 font-medium text-ink" [attr.lang]="contentLanguage()">
+              {{ place.name }}
+            </h3>
+            @if (place.description.trim()) {
+              <p
+                class="mt-1 whitespace-pre-line text-sm text-ink-muted"
+                [attr.lang]="contentLanguage()"
+              >
+                {{ place.description }}
+              </p>
+            }
+            @if (place.address) {
+              <p class="mt-1 text-sm text-ink-muted">{{ place.address }}</p>
+            }
+            <div class="mt-2 flex flex-wrap gap-x-5">
+              @if (website(place); as href) {
+                <a
+                  class="ui-link inline-flex min-h-11 items-center gap-1 text-sm"
+                  [href]="href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {{ 'guide.recommendations.website' | t }}
+                  <ng-icon name="lucideExternalLink" aria-hidden="true" />
+                  <span class="sr-only">{{ place.name }} {{ 'common.newTab' | t }}</span>
+                </a>
+              }
+              @if (map(place); as href) {
+                <a
+                  class="ui-link inline-flex min-h-11 items-center gap-1 text-sm"
+                  [href]="href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ng-icon name="lucideMapPin" aria-hidden="true" />
+                  {{ 'guide.recommendations.map' | t }}
+                  <span class="sr-only">{{ place.name }} {{ 'common.newTab' | t }}</span>
+                </a>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else if (concierge.error(); as error) {
+  <app-load-error
+    class="mt-4"
+    [heading]="'guide.loadError' | t"
+    [error]="error"
+    [loading]="concierge.loading()"
+    (retry)="load()"
+  />
+} @else {
+  <div aria-busy="true">
+    <p class="sr-only" role="status">{{ 'common.loading' | t }}</p>
+    <app-skeleton class="mt-5 h-6 w-3/4" />
+    <app-skeleton class="mt-5 h-32 w-full" />
+    <app-skeleton class="mt-4 h-40 w-full" />
+  </div>
+}

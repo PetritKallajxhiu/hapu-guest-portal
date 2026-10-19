@@ -1,22 +1,667 @@
 import type { EN } from '../en';
 import type { Translations } from '../translations';
-import { common } from './common';
-import { home } from './home';
-import { checkIn } from './checkIn';
-import { access } from './access';
-import { guide } from './guide';
-import { services } from './services';
-import { help } from './help';
-import { errors } from './errors';
 
-/** Albanian dictionary. Must provide every key of the English one. */
+/**
+ * Albanian (shqip). Sentences address the guest formally (ju); buttons use
+ * the singular imperative, as Albanian interfaces do ("Ruaj", "Provo
+ * përsëri"). Dates are inserted after a colon or "më" only where the
+ * grammar allows it, never in the middle of a case-inflected phrase.
+ */
 export const SQ: Translations<typeof EN> = {
-  common,
-  home,
-  checkIn,
-  access,
-  guide,
-  services,
-  help,
-  errors,
+  common: {
+    skipToContent: 'Kalo te përmbajtja',
+    loading: 'Po ngarkohet…',
+    nav: {
+      label: 'Kryesore',
+      home: 'Kreu',
+      checkIn: 'Regjistrimi',
+      access: 'Hyrja',
+      guide: 'Udhëzuesi',
+      help: 'Ndihmë',
+      actionNeeded: 'kërkon veprim',
+    },
+    language: {
+      label: 'Gjuha',
+    },
+    actions: {
+      retry: 'Provo përsëri',
+      cancel: 'Anulo',
+      closeDialog: 'Mbyll dritaren',
+    },
+    copy: {
+      copy: 'Kopjo',
+      copied: 'U kopjua',
+      copiedMessage: 'U kopjua në kujtesën e fragmenteve.',
+      failed: 'Kopjimi nuk u krye. Mbani të shtypur tekstin për ta kopjuar vetë.',
+    },
+    validation: {
+      prefix: 'Gabim:',
+      required: 'Kjo fushë është e detyrueshme.',
+      requiredMarker: '(e detyrueshme)',
+      email: 'Shkruani një adresë email-i si emri@shembull.com.',
+      minLength_one: 'Përdorni të paktën {count} karakter.',
+      minLength_other: 'Përdorni të paktën {count} karaktere.',
+      maxLength_one: 'Përdorni jo më shumë se {count} karakter.',
+      maxLength_other: 'Përdorni jo më shumë se {count} karaktere.',
+      min: 'Shkruani {min} ose më shumë.',
+      max: 'Shkruani {max} ose më pak.',
+      pattern: 'Kontrolloni formatin e kësaj vlere.',
+      server: 'Kjo vlerë nuk u pranua. Kontrollojeni dhe provoni përsëri.',
+      invalid: 'Kontrolloni këtë vlerë.',
+      futureDate: 'Kjo datë nuk mund të jetë në të ardhmen.',
+    },
+    counts: {
+      nights_one: '{count} natë',
+      nights_other: '{count} netë',
+      adults_one: '{count} i rritur',
+      adults_other: '{count} të rritur',
+      children_one: '{count} fëmijë',
+      children_other: '{count} fëmijë',
+    },
+    offline: 'Nuk jeni të lidhur me internetin. Ajo që shihni mund të mos jetë e përditësuar.',
+    stale: 'Faqja nuk u rifreskua. Po shihni informacionin e fundit që arritëm të ngarkonim.',
+    timeZone: 'Oraret janë sipas orës lokale të pronës ({zone}).',
+    simulated: {
+      title: 'Demonstrim',
+      text: 'Këto dyer janë të simuluara dhe asnjë bravë e vërtetë nuk kontrollohet.',
+      badge: 'Demonstrim',
+    },
+    newTab: '(hapet në një skedë të re)',
+    hostLanguage: 'Mikpritësi e ka shkruar këtë në {language}.',
+  },
+  session: {
+    opening: {
+      title: 'Po hapim qëndrimin tuaj',
+      text: 'Një moment, po kontrollojmë lidhjen tuaj…',
+    },
+    retry: {
+      title: 'Nuk arritëm të hapnim qëndrimin tuaj',
+      network:
+        'Telefoni duket se nuk është i lidhur ose sinjali është i dobët. Kontrolloni lidhjen dhe provoni përsëri.',
+      rate_limited:
+        'Ka pasur shumë përpjekje nga kjo lidhje. Prisni një minutë dhe provoni përsëri.',
+      server: 'Diçka shkoi keq nga ana jonë. Provoni përsëri pas pak.',
+    },
+    problems: {
+      link_invalid: {
+        title: 'Kjo lidhje nuk është e vlefshme',
+        text: 'Sigurohuni që keni hapur lidhjen e plotë që ju dërgoi mikpritësi. Nëse ende nuk funksionon, kërkojini mikpritësit ta dërgojë përsëri.',
+      },
+      link_expired: {
+        title: 'Ky qëndrim ka përfunduar',
+        text: 'Lidhja nga mikpritësi funksionon deri në fund të qëndrimit. Për një rezervim tjetër, përdorni lidhjen që ju është dërguar për të.',
+      },
+      link_revoked: {
+        title: 'Kjo lidhje nuk është më aktive',
+        text: 'Mikpritësi mund t’ju ketë dërguar një lidhje të re. Kontrolloni email-in dhe mesazhet për lidhjen më të fundit.',
+      },
+      session_ended: {
+        title: 'Sesioni juaj ka përfunduar',
+        text: 'Hapni sërish lidhjen nga mikpritësi për të vazhduar.',
+      },
+      no_session: {
+        title: 'Hapni lidhjen nga mikpritësi',
+        text: 'Për të parë qëndrimin tuaj, hapni lidhjen që ju dërgoi mikpritësi me email ose me mesazh.',
+      },
+      signed_out: {
+        title: 'Keni dalë nga Hapu në këtë pajisje',
+        text: 'Hapni lidhjen nga mikpritësi sa herë që doni të ktheheni.',
+      },
+    },
+    contactHint:
+      'Keni nevojë për ndihmë? Kontaktoni mikpritësin me të dhënat në konfirmimin e rezervimit.',
+    notFound: {
+      title: 'Faqja nuk u gjet',
+      text: 'Kjo faqe nuk ekziston.',
+      action: 'Shko te qëndrimi juaj',
+    },
+  },
+  home: {
+    title: 'Qëndrimi juaj',
+    greeting: 'Mirë se vini, {name}',
+    loadError: 'Nuk arritëm të ngarkonim qëndrimin tuaj',
+    stayCard: {
+      heading: 'Rezervimi juaj',
+      dates: 'Kohëzgjatja',
+      checkIn: 'Mbërritja',
+      checkOut: 'Largimi',
+      from: 'nga ora {time}',
+      until: 'deri në orën {time}',
+      guests: 'Mysafirët',
+      reference: 'Kodi i rezervimit',
+      address: 'Adresa',
+      map: 'Hap në hartë',
+    },
+    next: {
+      heading: 'Hapi i radhës',
+      check_in: {
+        title: 'Plotësoni regjistrimin',
+        text: 'Mikpritësi ka nevojë për disa të dhëna për të gjithë mysafirët para mbërritjes suaj. Zgjat vetëm pak minuta.',
+        action: 'Plotëso regjistrimin',
+        progress_one: '{done} nga {count} mysafir gati',
+        progress_other: '{done} nga {count} mysafirë gati',
+      },
+      changes_requested: {
+        title: 'Përditësoni të dhënat tuaja',
+        text: 'Mikpritësi ju kërkoi të ndryshoni diçka përpara se ta miratojë regjistrimin.',
+        action: 'Përditëso të dhënat',
+      },
+      rejected: {
+        title: 'Mikpritësi nuk e pranoi regjistrimin tuaj',
+        text: 'Kontaktoni mikpritësin për ta zgjidhur.',
+        action: 'Kontakto mikpritësin',
+      },
+      reviewing: {
+        title: 'Mikpritësi po shqyrton të dhënat tuaja',
+        text: 'Tani nuk keni nevojë të bëni asgjë. Hyrja në dyer do të shfaqet këtu sapo mikpritësi ta miratojë.',
+        accessFrom: 'Hyrja hapet: {date}, në orën {time}.',
+      },
+      open: {
+        title: 'Tani mund të hyni',
+        text: 'Dyert tuaja janë gati të hapen nga ky telefon.',
+        action: 'Hap dyert',
+      },
+      not_yet: {
+        title: 'Hyrja hapet: {date}, në orën {time}',
+        text: 'Deri atëherë, udhëzuesi i mbërritjes shpjegon si ta gjeni pronën.',
+        action: 'Udhëzuesi i mbërritjes',
+      },
+      provisioning: {
+        title: 'Kodi i derës po përgatitet',
+        text: 'Do të jetë gati para se të mbërrini.',
+        action: 'Udhëzuesi i mbërritjes',
+      },
+      unavailable: {
+        title: 'Dyert nuk mund të hapen nga telefoni për momentin',
+        text: 'Udhëzimet e mikpritësit shpjegojnë si të hyni.',
+        action: 'Shiko udhëzimet',
+      },
+      ended: {
+        title: 'Hyrja juaj ka përfunduar',
+        text: 'Faleminderit që qëndruat me ne.',
+      },
+      revoked: {
+        title: 'Hyrja juaj në dyer u ndërpre',
+        text: 'Kontaktoni mikpritësin nëse ende keni nevojë të hyni.',
+        action: 'Kontakto mikpritësin',
+      },
+      no_doors: {
+        title: 'Mikpritësi do t’ju presë',
+        text: 'Udhëzuesi i mbërritjes shpjegon si të hyni.',
+        action: 'Udhëzuesi i mbërritjes',
+      },
+      cancelled: {
+        title: 'Ky rezervim u anulua',
+        text: 'Nëse kjo është e papritur, kontaktoni mikpritësin.',
+        action: 'Kontakto mikpritësin',
+      },
+      departed: {
+        title: 'Faleminderit për qëndrimin',
+        text: 'Shpresojmë që e kaluat shumë mirë.',
+      },
+    },
+    steps: {
+      heading: 'Ecuria juaj',
+      keys: {
+        check_in: 'Regjistrimi online',
+        approval: 'Shqyrtimi nga mikpritësi',
+        access: 'Hyrja në dyer',
+        stay: 'Qëndrimi juaj',
+        check_out: 'Largimi',
+      },
+      states: {
+        done: 'Kryer',
+        current: 'Tani',
+        upcoming: 'Në vijim',
+        blocked: 'Kërkon vëmendje',
+        skipped: 'Nuk nevojitet',
+      },
+    },
+    checkOut: {
+      title: 'Largimi është sot',
+      text: 'Ju lutemi largohuni deri në orën {time}. Hyrja në dyer përfundon me largimin.',
+      action: 'Udhëzimet për largimin',
+    },
+    extras: {
+      title: 'Shërbime shtesë nga mikpritësi',
+      text: 'Largim më vonë, transferta dhe të tjera.',
+      action: 'Shiko shërbimet',
+    },
+  },
+  checkIn: {
+    title: 'Regjistrimi',
+    loadError: 'Nuk arritëm të ngarkonim regjistrimin tuaj',
+    intro: {
+      all_guests:
+        'Mikpritësi ka nevojë për të dhënat e të gjithë mysafirëve. Plotësoni një formular për çdo mysafir; secili ruhet ndërkohë që e plotësoni.',
+      lead_guest:
+        'Mikpritësi ka nevojë vetëm për të dhënat e mysafirit kryesor. Formulari ruhet ndërkohë që e plotësoni.',
+    },
+    status: {
+      submitted: {
+        title: 'Regjistrimi u dërgua',
+        text: 'Mikpritësi po shqyrton të dhënat tuaja. Hyrja në dyer shfaqet sapo ai ta miratojë.',
+      },
+      approved: {
+        title: 'Regjistrimi u miratua',
+        text: 'Mikpritësi e miratoi regjistrimin tuaj. Nuk keni nevojë të bëni asgjë tjetër.',
+      },
+      rejected: {
+        title: 'Regjistrimi nuk u pranua',
+        text: 'Mikpritësi nuk mundi ta pranonte regjistrimin tuaj. Kontaktoni mikpritësin për ta zgjidhur.',
+      },
+      changes_requested: {
+        title: 'Mikpritësi kërkoi ndryshime',
+        text: 'Lexoni mesazhin më poshtë, përditësoni të dhënat dhe dërgojeni sërish regjistrimin.',
+      },
+      locked: {
+        title: 'Regjistrimi nuk mund të ndryshohet më online',
+        text: 'Kontaktoni mikpritësin nëse diçka duhet ndryshuar.',
+      },
+    },
+    hostMessage: 'Mesazh nga mikpritësi',
+    guests: {
+      heading: 'Mysafirët',
+      expected: 'Rezervimi juaj është për {guests}.',
+      limit_one: 'Mund të qëndrojë deri në {count} mysafir.',
+      limit_other: 'Mund të qëndrojnë deri në {count} mysafirë.',
+      lead: 'Mysafiri kryesor',
+      adult: 'I rritur',
+      child: 'Fëmijë',
+      unnamed: 'Mysafiri {number}',
+      ready: 'Gati',
+      notStarted: 'Pa filluar',
+      missing_one: 'Mungon {count} e dhënë',
+      missing_other: 'Mungojnë {count} të dhëna',
+      photoMissing: 'Mungon fotoja e dokumentit',
+      incomplete: 'Mungojnë të dhëna',
+      addAdult: 'Shto një të rritur',
+      addChild: 'Shto një fëmijë',
+      added: 'Mysafiri u shtua. Tani plotësoni të dhënat.',
+      remove: 'Hiq',
+      removeConfirm: {
+        title: 'Të hiqet {name} nga regjistrimi?',
+        text: 'Të dhënat dhe fotot e dokumentit të këtij mysafiri do të fshihen.',
+        action: 'Hiq mysafirin',
+      },
+      removed: '{name} u hoq nga regjistrimi.',
+    },
+    progress_one: '{done} nga {count} mysafir gati',
+    progress_other: '{done} nga {count} mysafirë gati',
+    continueWith: 'Vazhdo: {name}',
+    reviewAction: 'Rishiko dhe dërgo',
+    form: {
+      title: 'Të dhënat: {name}',
+      intro: 'Shkruani të dhënat saktësisht siç janë në dokumentin e udhëtimit.',
+      requiredNote: 'Fushat me * janë të detyrueshme.',
+      save: 'Ruaj dhe vazhdo',
+      saved: 'Të dhënat u ruajtën.',
+      notSaved: 'Ndryshimet tuaja nuk janë ruajtur ende.',
+      fix_one: '{count} fushë kërkon vëmendje. Kontrolloni fushën e shënuar.',
+      fix_other: '{count} fusha kërkojnë vëmendje. Kontrolloni fushat e shënuara.',
+      back: 'Të gjithë mysafirët',
+      readOnly: 'Këto të dhëna nuk mund të ndryshohen më online.',
+      notFound: 'Ky mysafir nuk është më pjesë e regjistrimit.',
+    },
+    fields: {
+      firstName: 'Emri',
+      lastName: 'Mbiemri',
+      sex: 'Gjinia',
+      dateOfBirth: 'Datëlindja',
+      placeOfBirth: 'Vendlindja',
+      nationality: 'Shtetësia',
+      documentType: 'Lloji i dokumentit',
+      documentNumber: 'Numri i dokumentit',
+      documentIssuingCountry: 'Shteti që e ka lëshuar',
+      documentIssueDate: 'Data e lëshimit',
+      documentExpiryDate: 'Data e skadimit',
+      residenceCountry: 'Shteti i banimit',
+      residenceCity: 'Qyteti i banimit',
+      residenceAddress: 'Adresa e banimit',
+      visaNumber: 'Numri i vizës ose i lejes së qëndrimit',
+      visaIssueDate: 'Data e lëshimit të vizës ose të lejes',
+      entryDate: 'Data e hyrjes në vend',
+      entryPlace: 'Vendi i hyrjes në vend',
+      email: 'Email',
+      phone: 'Numri i telefonit',
+    },
+    hints: {
+      firstName: 'Të gjithë emrat, siç janë në dokument.',
+      placeOfBirth: 'Qyteti ose fshati, siç është në dokument.',
+      documentNumber: 'Shkronjat dhe shifrat saktësisht siç janë shtypur.',
+      visaNumber: 'Vetëm nëse ju është dashur vizë ose leje për të hyrë.',
+      entryPlace: 'Pika kufitare, aeroporti ose porti.',
+      residenceAddress: 'Rruga dhe numri.',
+      phone: 'Përfshini prefiksin e shtetit, për shembull +355 69 123 4567.',
+    },
+    options: {
+      choose: 'Zgjidhni…',
+      sex: {
+        female: 'Femër',
+        male: 'Mashkull',
+        unspecified: 'E papërcaktuar (X)',
+      },
+      documentType: {
+        passport: 'Pasaportë',
+        id_card: 'Letërnjoftim',
+        residence_permit: 'Leje qëndrimi',
+        driving_licence: 'Patentë',
+        other: 'Dokument tjetër',
+      },
+    },
+    documents: {
+      heading: 'Fotot e dokumentit',
+      required: 'Mikpritësi ka nevojë për një foto të dokumentit.',
+      optional: 'Opsionale: një foto e ndihmon mikpritësin t’i kontrollojë të dhënat më shpejt.',
+      tip: 'Vendoseni dokumentin mbi një sipërfaqe të errët, shmangni reflektimin dhe mbani të katër qoshet brenda fotos.',
+      chooseTypeFirst: 'Zgjidhni më sipër llojin e dokumentit për të parë cilat foto nevojiten.',
+      privacy: 'Fotot shkojnë vetëm te mikpritësi dhe ruhen të enkriptuara.',
+      sides: {
+        front: 'Ana e përparme',
+        back: 'Ana e pasme',
+        photo_page: 'Faqja me foto',
+      },
+      take: 'Bëj foto',
+      choose: 'Zgjidh skedarin',
+      retake: 'Zëvendëso',
+      remove: 'Hiq',
+      uploaded: 'U ngarkua',
+      notUploaded: 'Ende pa foto',
+      preparing: 'Po përgatitet fotoja…',
+      uploading: 'Po ngarkohet… {percent}%',
+      uploadedMessage: 'Fotoja u ngarkua: {side}.',
+      failed: 'Fotoja nuk u ngarkua.',
+      tooLarge: 'Ky skedar është shumë i madh. Përdorni një foto nën {size}.',
+      wrongType: 'Përdorni një foto në formatin JPEG, PNG ose WebP.',
+      limit_one: 'Mund të shtoni deri në {count} foto për çdo mysafir.',
+      limit_other: 'Mund të shtoni deri në {count} foto për çdo mysafir.',
+      preview: 'Pamje paraprake: {side}',
+      removeConfirm: {
+        title: 'Ta heqim këtë foto?',
+        text: 'Fotoja fshihet nga regjistrimi juaj. Më pas mund të shtoni një të re.',
+        action: 'Hiq foton',
+      },
+    },
+    review: {
+      title: 'Rishiko dhe dërgo',
+      intro: 'Kontrolloni të dhënat dhe pastaj dërgojani mikpritësit.',
+      edit: 'Ndrysho',
+      notProvided: 'Nuk është dhënë',
+      photos_one: '{count} foto e dokumentit',
+      photos_other: '{count} foto të dokumentit',
+      incomplete: 'Disa mysafirëve u mungojnë ende të dhëna.',
+      complete: 'Plotëso të dhënat: {name}',
+      privacy: {
+        heading: 'Të dhënat tuaja',
+        who: 'Kush i merr',
+        why: 'Pse nevojiten',
+        howLong: 'Sa kohë ruhen',
+      },
+      consents: {
+        heading: 'Konfirmimet',
+        readMore: 'Lexo tekstin e plotë',
+        mustAccept: 'Shënoni këtë kuti për të vazhduar.',
+      },
+      arrival: {
+        label: 'Ora e pritshme e mbërritjes (opsionale)',
+        hint: 'E ndihmon mikpritësin të organizohet. Ora lokale e pronës.',
+      },
+      submit: 'Dërgo regjistrimin',
+      fixGuests: 'Disa të dhëna duhen korrigjuar para se ta dërgoni regjistrimin.',
+    },
+  },
+  access: {
+    title: 'Hyrja',
+    loadError: 'Nuk arritëm të ngarkonim dyert tuaja',
+    intro: 'Dyert janë renditur sipas radhës me të cilën do t’i takoni.',
+    window: 'Hyrja: {from} – {until}.',
+    empty: {
+      title: 'Nuk ka dyer që hapen nga telefoni',
+      text: 'Mikpritësi do t’ju shpjegojë si të hyni. Shikoni udhëzuesin e mbërritjes.',
+      action: 'Udhëzuesi i mbërritjes',
+    },
+    kinds: {
+      building_entrance: 'Hyrja e ndërtesës',
+      unit_door: 'Dera e apartamentit',
+      gate: 'Porta',
+      garage: 'Garazhi',
+      common_area: 'Ambient i përbashkët',
+      other: 'Derë',
+    },
+    states: {
+      available: {
+        label: 'Gati',
+      },
+      not_yet_available: {
+        label: 'Ende e mbyllur',
+        text: 'Hapet: {date}, në orën {time} ({relative}).',
+        textNoTime: 'Hapet në orën e mbërritjes.',
+      },
+      awaiting_check_in: {
+        label: 'Nevojitet regjistrimi',
+        text: 'Plotësoni regjistrimin online për ta hapur këtë derë.',
+        action: 'Plotëso regjistrimin',
+      },
+      awaiting_approval: {
+        label: 'Në pritje të mikpritësit',
+        text: 'Mikpritësi po shqyrton regjistrimin tuaj. Kjo derë hapet sapo regjistrimi të miratohet.',
+      },
+      provisioning: {
+        label: 'Po përgatitet',
+        text: 'Kodi juaj po përgatitet. Do të jetë gati para se të mbërrini.',
+      },
+      expired: {
+        label: 'Hyrja përfundoi',
+        text: 'Hyrja në këtë derë ka përfunduar.',
+      },
+      revoked: {
+        label: 'Hyrja përfundoi',
+        text: 'Hyrja në këtë derë u ndërpre. Kontaktoni mikpritësin nëse ende keni nevojë të hyni.',
+      },
+      device_offline: {
+        label: 'Jo e disponueshme',
+        text: 'Kjo derë nuk mund të hapet nga telefoni për momentin. Ndiqni udhëzimet e mikpritësit ose kontaktoni mikpritësin.',
+      },
+      unavailable: {
+        label: 'Jo e disponueshme',
+        text: 'Hapja e kësaj dere nga telefoni nuk është e mundur për momentin. Ndiqni udhëzimet e mikpritësit ose kontaktoni mikpritësin.',
+      },
+    },
+    open: {
+      action: 'Hap',
+      sending: 'Po i dërgojmë komandën derës…',
+      succeeded: 'Dera u zhbllokua. Shtyjeni derën tani.',
+      unknown:
+        'E dërguam komandën, por nuk arritëm ta konfirmojmë. Provoni derën. Nëse është ende e mbyllur, prisni disa sekonda dhe provoni përsëri.',
+      failed: 'Dera nuk u hap.',
+      failedAdvice: 'Prisni pak dhe provoni përsëri. Nëse ende nuk hapet, kontaktoni mikpritësin.',
+      notSent: 'Dera nuk u hap.',
+      retryIn: 'Mund të provoni përsëri pas {time}.',
+      simulated: 'Demonstrim: asnjë derë e vërtetë nuk u hap.',
+      verifyFirst: 'Konfirmoni më sipër kodin nga email-i dhe pastaj mund ta hapni këtë derë.',
+    },
+    pin: {
+      show: 'Shfaq kodin',
+      hide: 'Fshih kodin',
+      label: 'Kodi i derës',
+      validUntil: 'Vlen deri: {until}.',
+      notReady: 'Kodi juaj po përgatitet. Do të jetë gati para se të mbërrini.',
+    },
+    manual: 'Ndiqni udhëzimet e mikpritësit për këtë derë.',
+    instructions: 'Si të hyni',
+    verification: {
+      title: 'Konfirmoni që jeni ju',
+      text: 'Për sigurinë e dyerve tuaja, dërgojmë një kod me 6 shifra në adresën e email-it të rezervimit.',
+      willSend: 'Do ta dërgojmë te {destination}.',
+      sentTo: 'Dërguam një kod te {destination}. Mund të vonojë deri në një minutë.',
+      send: 'Më dërgo një kod me email',
+      resend: 'Dërgo një kod të ri',
+      resendIn: 'Mund të kërkoni një kod të ri pas {time}.',
+      resendReady: 'Tani mund të kërkoni një kod të ri.',
+      code: 'Kodi nga email-i',
+      codeHint: '6 shifra',
+      confirm: 'Konfirmo',
+      format: 'Shkruani 6 shifrat nga email-i.',
+      invalid:
+        'Ky kod nuk është i saktë ose ka skaduar. Kontrolloni email-in më të fundit ose kërkoni një kod të ri.',
+      done: 'Faleminderit. Tani mund t’i hapni dyert.',
+      noDestination:
+        'Nuk kemi adresë email-i për këtë rezervim. Kontaktoni mikpritësin për të hapur dyert.',
+    },
+    help: {
+      summary: 'Dera nuk u hap?',
+      general:
+        'Sigurohuni që jeni te dera e duhur dhe provoni edhe një herë. Pas zhbllokimit, shtyjeni ose tërhiqeni derën fort: disa brava kanë nevojë për një çast.',
+    },
+  },
+  guide: {
+    title: 'Udhëzuesi',
+    loadError: 'Nuk arritëm të ngarkonim udhëzuesin',
+    welcome: 'Mirë se vini',
+    wifi: {
+      heading: 'Wi-Fi',
+      network: 'Rrjeti',
+      password: 'Fjalëkalimi',
+      noPassword: 'Nuk nevojitet fjalëkalim.',
+    },
+    sections: {
+      arrival: 'Mbërritja',
+      wifi: 'Wi-Fi',
+      house_rules: 'Rregullat e shtëpisë',
+      checkout: 'Largimi',
+      recommendations: 'Rekomandime',
+      transport: 'Lëvizja në zonë',
+      emergency: 'Emergjenca',
+      appliances: 'Pajisjet',
+      parking: 'Parkimi',
+      waste: 'Mbeturinat dhe riciklimi',
+    },
+    hidden:
+      'Këtu do të shfaqen më shumë informacione sapo mikpritësi të miratojë regjistrimin: {sections}.',
+    recommendations: {
+      heading: 'Rekomandime',
+      categories: {
+        food: 'Ushqim',
+        drinks: 'Pije',
+        sight: 'Pika interesi',
+        beach: 'Plazhe',
+        shopping: 'Blerje',
+        health: 'Shëndet',
+        transport: 'Transport',
+        other: 'Të tjera',
+      },
+      website: 'Faqja e internetit',
+      map: 'Hap në hartë',
+    },
+    empty: {
+      title: 'Ende nuk ka udhëzues',
+      text: 'Mikpritësi nuk ka shtuar ende një udhëzues për këtë pronë. Kontaktoni mikpritësin për çdo pyetje.',
+    },
+  },
+  services: {
+    title: 'Shërbime shtesë',
+    intro:
+      'Shërbime shtesë që ofron mikpritësi. Pagesën e bëni drejtpërdrejt te mikpritësi: Hapu nuk merr pagesa.',
+    loadError: 'Nuk arritëm të ngarkonim shërbimet shtesë',
+    empty: {
+      title: 'Nuk ofrohen shërbime shtesë',
+      text: 'Mikpritësi nuk ofron shërbime shtesë për këtë qëndrim.',
+    },
+    pricing: {
+      free: 'Falas',
+      fixed: '{price}',
+      per_night: '{price} për natë',
+      per_person: '{price} për person',
+      on_request: 'Çmimi sipas kërkesës',
+    },
+    request: {
+      open: 'Kërko',
+      quantity: 'Sasia',
+      date: 'Data',
+      note: 'Shënim për mikpritësin (opsional)',
+      noteCount: '{count} nga {max} karaktere',
+      submit: 'Dërgo kërkesën',
+      sent: 'Kërkesa u dërgua. Mikpritësi do ta konfirmojë.',
+    },
+    requests: {
+      heading: 'Kërkesat tuaja',
+      quantity: 'Sasia: {count}',
+      date: 'Data: {date}',
+      statuses: {
+        requested: 'Në pritje të mikpritësit',
+        confirmed: 'E konfirmuar',
+        declined: 'E refuzuar',
+        cancelled: 'E anuluar',
+      },
+    },
+  },
+  help: {
+    title: 'Ndihmë',
+    host: {
+      heading: 'Mikpritësi juaj',
+      call: 'Telefono',
+      whatsapp: 'WhatsApp',
+      email: 'Email',
+      availability: 'Zakonisht në dispozicion: {hours}',
+      none: 'Mikpritësi nuk ka ndarë të dhëna kontakti këtu. Përdorni të dhënat në konfirmimin e rezervimit.',
+    },
+    emergency: {
+      heading: 'Emergjenca',
+      text: 'Në rast emergjence, telefononi fillimisht këtë numër.',
+      call: 'Telefono {number}',
+    },
+    property: {
+      heading: 'Adresa',
+    },
+    reference: {
+      label: 'Kodi i rezervimit',
+      text: 'Përmendeni kur kontaktoni mikpritësin.',
+    },
+    door: {
+      heading: 'Dera nuk u hap?',
+      text: 'Provoni edhe një herë dhe ndiqni udhëzimet në faqen Hyrja. Nëse ende nuk mund të hyni, kontaktoni mikpritësin.',
+      action: 'Shko te Hyrja',
+    },
+    signOut: {
+      heading: 'Kjo pajisje',
+      text: 'Kur dilni, qëndrimi juaj hiqet nga ky shfletues. Regjistrimi mbetet te mikpritësi dhe me lidhjen e tij mund të ktheheni sërish.',
+      action: 'Dil nga kjo pajisje',
+      confirm: {
+        title: 'Të dilni nga kjo pajisje?',
+        text: 'Për t’u kthyer do t’ju duhet lidhja nga mikpritësi.',
+        action: 'Dil',
+      },
+    },
+  },
+  errors: {
+    network: 'Nuk arritëm të lidheshim. Kontrolloni lidhjen me internetin dhe provoni përsëri.',
+    server: 'Diçka shkoi keq nga ana jonë. Provoni përsëri pas pak.',
+    generic: 'Nuk funksionoi. Provoni përsëri.',
+    rateLimited: 'Ka pasur shumë përpjekje. Prisni një minutë dhe provoni përsëri.',
+    notFound: 'Kjo nuk është më e disponueshme. Ringarkoni faqen për informacionin më të fundit.',
+    conflict: 'Ndërkohë ka ndryshuar diçka. Ringarkoni faqen dhe provoni përsëri.',
+    forbidden: 'Kjo nuk është e disponueshme për rezervimin tuaj.',
+    reload: 'Kjo faqe duhet rifreskuar. Ringarkojeni dhe provoni përsëri.',
+    validation: 'Disa të dhëna kërkojnë vëmendje.',
+    payloadTooLarge: 'Ky skedar është shumë i madh.',
+    unsupportedMediaType: 'Ky lloj skedari nuk pranohet.',
+    checkInClosed: 'Regjistrimi nuk mund të ndryshohet më online. Kontaktoni mikpritësin.',
+    checkInIncomplete: 'Disa mysafirëve u mungojnë ende të dhëna.',
+    consentRequired: 'Ju lutemi shënoni konfirmimet e detyrueshme.',
+    documentRejected:
+      'Kjo foto nuk mund të përdoret. Bëni një foto më të qartë, pa reflektim, dhe provoni përsëri.',
+    verificationInvalid:
+      'Ky kod nuk është i saktë ose ka skaduar. Kontrolloni email-in më të fundit ose kërkoni një kod të ri.',
+    verificationRequired: 'Konfirmoni fillimisht kodin nga email-i.',
+    accessNotAvailable: 'Kjo derë nuk mund të hapet nga telefoni. Ndiqni udhëzimet e mikpritësit.',
+    accessNotYetActive: 'Kjo derë nuk hapet ende. Kontrolloni orën kur hapet.',
+    accessEnded: 'Hyrja në këtë derë ka përfunduar.',
+    checkInRequired: 'Plotësoni fillimisht regjistrimin online.',
+    approvalRequired: 'Mikpritësi nuk e ka miratuar ende regjistrimin tuaj.',
+    deviceOffline:
+      'Brava nuk është e lidhur për momentin, ndaj nuk mund të hapet nga telefoni. Ndiqni udhëzimet e mikpritësit ose kontaktoni mikpritësin.',
+    deviceBusy: 'Brava është e zënë. Prisni disa sekonda dhe provoni përsëri.',
+    unlockRateLimited:
+      'Keni provuar shumë herë. Prisni disa minuta para se të provoni përsëri, ose kontaktoni mikpritësin.',
+  },
 };

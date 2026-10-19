@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { type AbstractControl, FormGroupDirective, type ValidationErrors } from '@angular/forms';
 import { merge } from 'rxjs';
+import { I18n } from '../core/i18n/i18n';
 import { hasRequiredValidator } from './field-control';
 import { FieldErrors } from './field-errors';
 import { uniqueId } from './id';
@@ -30,9 +31,8 @@ const EMPTY: GroupState = { errors: null, show: false, required: false };
  * the group is touched or the form is submitted.
  *
  * ```html
- * <app-fieldset legend="Night-cap rule" hint="Pick the local rule or set your own." [control]="form.controls.rule">
- *   <label class="ui-radio-card"><input type="radio" formControlName="rule" value="GB-LND" /> …</label>
- *   <label class="ui-radio-card"><input type="radio" formControlName="rule" value="custom" /> …</label>
+ * <app-fieldset [legend]="'checkIn.review.consents' | t" [control]="form.controls.consents">
+ *   <label class="ui-radio-card"><input type="checkbox" ...> …</label>
  * </app-fieldset>
  * ```
  */
@@ -46,7 +46,7 @@ const EMPTY: GroupState = { errors: null, show: false, required: false };
         {{ legend() }}
         @if (isRequired()) {
           <span class="text-danger-700" aria-hidden="true">*</span>
-          <span class="sr-only">(required)</span>
+          <span class="sr-only">{{ requiredText }}</span>
         }
       </legend>
       @if (hint(); as text) {
@@ -66,6 +66,7 @@ const EMPTY: GroupState = { errors: null, show: false, required: false };
 })
 export class Fieldset {
   private readonly formDirective = inject(FormGroupDirective, { optional: true });
+  protected readonly requiredText = inject(I18n).t('common.validation.requiredMarker');
 
   readonly legend = input.required<string>();
   readonly hint = input<string | null>(null);

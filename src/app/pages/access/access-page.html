@@ -1,0 +1,71 @@
+<h1 class="font-serif text-3xl leading-tight text-ink">{{ 'access.title' | t }}</h1>
+
+@if (access.value(); as a) {
+  @if (access.stale()) {
+    <app-stale-notice class="mt-4" [loading]="access.loading()" (retry)="load()" />
+  }
+
+  @if (a.accessPoints.length) {
+    <p class="mt-2 text-ink-muted">{{ 'access.intro' | t }}</p>
+    @if (window(); as text) {
+      <p class="mt-1 text-sm text-ink-subtle">{{ text }}</p>
+    }
+  }
+
+  <div aria-live="polite">
+    @if (justVerified() && !verificationPending()) {
+      <app-callout class="mt-4" tone="success">{{ 'access.verification.done' | t }}</app-callout>
+    }
+  </div>
+
+  @if (verificationPending() && a.accessPoints.length) {
+    <app-verification-card
+      class="mt-5"
+      [verification]="a.verification"
+      (verified)="onVerified($event)"
+    />
+  }
+
+  @if (stay(); as s) {
+    @if (a.accessPoints.length) {
+      <ol class="mt-5 space-y-4">
+        @for (door of a.accessPoints; track door.id; let i = $index) {
+          <li>
+            <app-door-card
+              [door]="door"
+              [stay]="s"
+              [index]="i"
+              [verificationPending]="verificationPending()"
+            />
+          </li>
+        }
+      </ol>
+    } @else {
+      <app-status-view
+        icon="lucideKeyRound"
+        [heading]="'access.empty.title' | t"
+        [text]="'access.empty.text' | t"
+        [level]="2"
+      >
+        <a appButton variant="primary" routerLink="/stay/guide" fragment="guide-arrival">
+          {{ 'access.empty.action' | t }}
+        </a>
+      </app-status-view>
+    }
+  }
+} @else if (access.error(); as error) {
+  <app-load-error
+    class="mt-4"
+    [heading]="'access.loadError' | t"
+    [error]="error"
+    [loading]="access.loading()"
+    (retry)="load()"
+  />
+} @else {
+  <div aria-busy="true">
+    <p class="sr-only" role="status">{{ 'common.loading' | t }}</p>
+    <app-skeleton class="mt-4 h-5 w-2/3" />
+    <app-skeleton class="mt-5 h-48 w-full" />
+    <app-skeleton class="mt-4 h-48 w-full" />
+  </div>
+}
