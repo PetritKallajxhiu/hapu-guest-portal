@@ -81,8 +81,8 @@ describe('CheckInReview', () => {
     expect(text(link)).toContain('(opens in a new tab)');
   });
 
-  it('requires the required consents before sending', async () => {
-    const { element, api, submit } = await render();
+  it('requires the required consents before sending, and says so next to the button', async () => {
+    const { fixture, element, api, submit, tick } = await render();
     await submit();
     expect(api.submitCheckIn).not.toHaveBeenCalled();
     const box = element.querySelector('#consent-privacy_notice')!;
@@ -90,6 +90,15 @@ describe('CheckInReview', () => {
     const error = element.querySelector(`#${box.getAttribute('aria-describedby')}`);
     expect(text(error)).toContain('Tick this box to continue.');
     expect(document.activeElement).toBe(box);
+    // The messages under the boxes are easy to miss, so the button area says it too.
+    const alertBeforeButton = () =>
+      element.querySelector('button[type=submit]')?.previousElementSibling ?? null;
+    expect(alertBeforeButton()?.getAttribute('role')).toBe('alert');
+    expect(text(alertBeforeButton())).toBe('1 field needs attention. Check the highlighted field.');
+
+    tick('privacy_notice');
+    await settle(fixture);
+    expect(element.querySelector('[role=alert]')).toBeNull();
   });
 
   it('sends the accepted consents and arrival time, then goes home', async () => {

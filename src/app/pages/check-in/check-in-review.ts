@@ -9,6 +9,7 @@ import {
   Injector,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormControl,
   FormGroup,
@@ -106,6 +107,12 @@ export class CheckInReview {
   };
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<ApiError | null>(null);
+  /**
+   * Fields still in the way after a send (usually an unticked confirmation),
+   * announced next to the button: the messages under the boxes alone are easy
+   * to miss. Updated as the guest fixes them.
+   */
+  protected readonly invalidCount = signal(0);
   /** Guests the API said need attention, with a link to each form. */
   protected readonly guestsToFix = signal<readonly { id: string; label: string }[]>([]);
 
@@ -147,6 +154,9 @@ export class CheckInReview {
 
   constructor() {
     this.store.ensureLoaded();
+    this.form.statusChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.invalidCount()) this.invalidCount.set(this.countInvalid());
+    });
     effect(() => {
       const checkIn = this.checkIn();
       if (checkIn && !this.consentsFor) {
@@ -174,6 +184,7 @@ export class CheckInReview {
     if (!checkIn || this.submitting() || !checkIn.editable) return;
     this.submitError.set(null);
     this.guestsToFix.set([]);
+    this.invalidCount.set(0);
     if (this.incomplete().length) {
       this.guestsToFix.set(this.incomplete().map((s) => ({ id: s.guest.id, label: s.label })));
       this.focusAfterRender('#review-problems');
@@ -181,6 +192,7 @@ export class CheckInReview {
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.invalidCount.set(this.countInvalid());
       focusFirstInvalid(formElement, this.injector);
       return;
     }
@@ -243,10 +255,16 @@ export class CheckInReview {
     if (byGuest.size) {
       this.focusAfterRender('#review-problems');
     } else if (fieldShown) {
+      this.invalidCount.set(this.countInvalid());
       focusFirstInvalid(formElement, this.injector);
     } else {
       this.submitError.set(error);
     }
+  }
+
+  private countInvalid(): number {
+    const consents = Object.values(this.form.controls.consents.controls);
+    return [...consents, this.form.controls.arrivalTime].filter((c) => c.invalid).length;
   }
 
   private setUpForm(checkIn: GuestCheckIn): void {

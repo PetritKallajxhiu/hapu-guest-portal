@@ -176,6 +176,11 @@
       @if (submitErrorText(); as message) {
         <app-callout class="mt-6" tone="danger" role="alert">{{ message }}</app-callout>
       }
+      @if (invalidCount() > 0) {
+        <app-callout class="mt-6" tone="danger" role="alert">
+          {{ invalidCount() | tPlural: 'checkIn.form.fix' }}
+        </app-callout>
+      }
 
       <button
         type="submit"
