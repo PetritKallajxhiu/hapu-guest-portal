@@ -40,11 +40,13 @@ import { guestFieldPath } from './check-in-errors';
 import { CheckInStore } from './check-in-store';
 import { DocumentPhotos } from './document-photos';
 import {
+  applyNationality,
   autocapitalizeFor,
   autocompleteFor,
   buildGuestForm,
   documentSides,
   type GuestForm,
+  hiddenByNationality,
   personalData,
 } from './guest-fields';
 import { guestLabel } from './guest-label';
@@ -100,6 +102,8 @@ export class GuestFormPage {
 
   protected readonly form = signal<GuestForm | null>(null);
   protected readonly documentType = signal<DocumentType | ''>('');
+  /** The nationality chosen in the form; the property's country hides foreign-only fields. */
+  private readonly nationality = signal('');
   protected readonly dirty = signal(false);
   protected readonly saving = signal(false);
   protected readonly invalidCount = signal(0);
@@ -110,6 +114,11 @@ export class GuestFormPage {
   protected readonly countries = this.i18n.countries();
   protected readonly today = localDateIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
+  protected readonly visibleFields = computed(() =>
+    (this.person()?.fields ?? []).filter(
+      (field) => !hiddenByNationality(field, this.nationality()),
+    ),
+  );
   protected readonly hasTypeField = computed(
     () => this.person()?.fields.some((f) => f.key === 'documentType') ?? false,
   );
@@ -212,8 +221,10 @@ export class GuestFormPage {
     this.formEvents = form.events.subscribe(() => {
       this.dirty.set(form.dirty);
       this.documentType.set((form.controls['documentType']?.value ?? '') as DocumentType | '');
+      this.followNationality(person, form);
     });
     this.documentType.set((form.controls['documentType']?.value ?? '') as DocumentType | '');
+    this.followNationality(person, form);
     this.form.set(form);
     this.invalidCount.set(0);
     this.saveError.set(null);
@@ -234,6 +245,14 @@ export class GuestFormPage {
         { injector: this.injector },
       );
     }
+  }
+
+  /** Shows or hides the fields only foreign guests are asked for, as the nationality changes. */
+  private followNationality(person: GuestPerson, form: GuestForm): void {
+    const nationality = form.controls['nationality']?.value ?? '';
+    if (nationality === this.nationality() && this.form() === form) return;
+    applyNationality(person, form);
+    this.nationality.set(nationality);
   }
 
   private ownErrors(errors: readonly FieldError[]): FieldError[] {

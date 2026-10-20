@@ -90,16 +90,38 @@ export function buildGuestForm(person: GuestPerson, today: IsoDate): GuestForm {
   return new FormGroup(controls);
 }
 
+/** Whether the chosen nationality hides a field only foreign guests are asked for. */
+export function hiddenByNationality(field: GuestFormField, nationality: string): boolean {
+  return field.notForNationality !== undefined && field.notForNationality === nationality;
+}
+
+/**
+ * Disables the fields the chosen nationality hides (`notForNationality`, e.g.
+ * the entry date once an Albanian guest chooses Albania), so they are neither
+ * validated nor sent, and enables them again if the nationality changes back.
+ */
+export function applyNationality(person: GuestPerson, form: GuestForm): void {
+  const nationality = form.controls['nationality']?.value ?? '';
+  for (const field of person.fields) {
+    const control = form.controls[field.key];
+    if (!control) continue;
+    const hidden = hiddenByNationality(field, nationality);
+    if (hidden && control.enabled) control.disable({ emitEvent: false });
+    else if (!hidden && control.disabled) control.enable({ emitEvent: false });
+  }
+}
+
 /**
  * The data to save, following the API's partial-update rules
- * (`UpdateGuestRequest`): every field of the form is sent, trimmed, and an
- * emptied field is sent as `''`, which clears it. Keys the form does not show
- * are left out: the API keeps them, or drops them when they are no longer
- * collected (e.g. foreign-guest fields after the nationality changed).
+ * (`UpdateGuestRequest`): every field the form shows is sent, trimmed, and an
+ * emptied field is sent as `''`, which clears it. Fields the chosen
+ * nationality hides are left out; the API drops them, as it drops other fields
+ * no longer collected (e.g. foreign-guest fields after the nationality changed).
  */
 export function personalData(person: GuestPerson, form: GuestForm): GuestPersonalData {
   const data: Record<string, string> = {};
   for (const field of person.fields) {
+    if (form.controls[field.key]?.disabled) continue;
     const value = form.controls[field.key]?.value.trim() ?? '';
     data[field.key] = field.input === 'country' ? value.toUpperCase() : value;
   }

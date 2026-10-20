@@ -143,6 +143,55 @@ describe('GuestFormPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/stay/check-in/review']);
   });
 
+  it('hides the fields only foreign guests are asked for once the guest chooses the property’s country', async () => {
+    const base = makePerson();
+    const foreignOnly = [
+      { key: 'documentIssuingCountry', input: 'country', required: true, notForNationality: 'AL' },
+      { key: 'entryDate', input: 'date', required: true, notForNationality: 'AL' },
+      { key: 'entryPlace', input: 'text', required: true, notForNationality: 'AL' },
+    ] as const;
+    const person = makePerson({ fields: [...base.fields, ...foreignOnly] });
+    const { fixture, element, api, submit, type } = await render(
+      makeCheckIn({ expectedGuests: { adults: 1, children: 0 }, guests: [person] }),
+    );
+    const shown = (name: string) => element.querySelector(`[name=${name}]`) !== null;
+    // Nationality not chosen yet: asked, like for any foreign guest.
+    expect(foreignOnly.every((f) => shown(f.key))).toBe(true);
+
+    type('nationality', 'AL');
+    await settle(fixture);
+    expect(foreignOnly.some((f) => shown(f.key))).toBe(false);
+    type('nationality', 'DE');
+    await settle(fixture);
+    expect(foreignOnly.every((f) => shown(f.key))).toBe(true);
+    type('nationality', 'AL');
+    await settle(fixture);
+
+    type('firstName', 'Arben');
+    type('lastName', 'Demo');
+    type('dateOfBirth', '1985-03-14');
+    type('documentType', 'id_card');
+    type('documentNumber', 'DEMO4521');
+    api.updateGuest.mockResolvedValue(
+      makeCheckIn({
+        expectedGuests: { adults: 1, children: 0 },
+        guests: [makePerson({ complete: true, missingFields: [] })],
+      }),
+    );
+    await submit();
+    // The hidden fields neither block the form nor go to the API.
+    expect(api.updateGuest).toHaveBeenCalledWith('g1', {
+      data: {
+        firstName: 'Arben',
+        lastName: 'Demo',
+        dateOfBirth: '1985-03-14',
+        nationality: 'AL',
+        documentType: 'id_card',
+        documentNumber: 'DEMO4521',
+      },
+    });
+  });
+
   it('shows a rejected field on the field, in the guest’s language, not the API’s English', async () => {
     const { element, api, submit, type, field } = await render();
     fillValid(type);

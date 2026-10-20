@@ -114,6 +114,13 @@ export interface GuestFormField {
   maxLength?: number;
   /** For `select` inputs. Labels are translated by the portal from the value. */
   options?: string[];
+  /**
+   * Set on fields asked only of foreign guests while the guest's nationality is
+   * unknown or another country: guests with this nationality (the property's
+   * country) are not asked for them, so the form hides them once the guest
+   * chooses it. The API drops them when they are sent anyway.
+   */
+  notForNationality?: CountryCode;
 }
 
 /** Values a guest typed for one person. Absent keys were not filled in. */

@@ -31,7 +31,7 @@
 
       <fieldset class="m-0 grid gap-5 border-0 p-0" [disabled]="!editable()">
         <legend class="sr-only">{{ 'checkIn.form.title' | t: { name: name() } }}</legend>
-        @for (field of p.fields; track field.key) {
+        @for (field of visibleFields(); track field.key) {
           <app-field [label]="label(field)" [hint]="hint(field)">
             @switch (field.input) {
               @case ('country') {
